@@ -6,6 +6,8 @@
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c?style=flat-square)
 
 > **퀴즈 바로 풀기: https://guhyunjin.github.io/data-analysis-4/**
+>
+> **가이드 웹으로 보기: https://guhyunjin.github.io/data-analysis-4/실습/데이터분석_가이드웹/**
 
 K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드와 파이썬 문제 풀이를 모아둔 저장소입니다.
 파이썬 기초 파트는 [KNA_smart_maintenance_4th](https://github.com/GuHyunJin/KNA_smart_maintenance_4th)에 있습니다.
@@ -49,6 +51,7 @@ K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드�
 |---|---|
 | `실습/데이터분석_쉬운가이드/` | 데이터분석 실습코드 01~11 단원을 비유와 짧은 코드로 쉽게 풀어 쓴 가이드 |
 | `실습/데이터분석_점검문제/` | 가이드 내용으로 만든 처음 배우는 사람용 점검 문제 55개 (단원마다 5문제, 문제 · 정답 · 해설) |
+| `실습/데이터분석_가이드웹/` | 쉬운 가이드 11단원을 한 페이지로 모은 웹사이트 (단원별 핵심 · 한 장 요약 강조) |
 | `실습/데이터분석_퀴즈/` | 점검 문제를 4지선다로 바꾼 웹 퀴즈 (`index.html` 을 브라우저로 열기) |
 
 <br>

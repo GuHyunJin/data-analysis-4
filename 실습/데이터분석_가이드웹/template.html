@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터분석 쉬운 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 퀴즈(OMR 답안지)와 같은 종이·먹색·빨강. 여기에 형광펜 노랑을 더해 「기억해요」 만 칠한다. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121014);--ink:light-dark(#18171c,#efeaf0);--mute:light-dark(#5d5a66,#a9a3b0);
+  --red:light-dark(#d4294a,#ff7088);--red2:light-dark(#fdebef,#33171f);--line:light-dark(#f0b9c5,#5a2a36);
+  --card:light-dark(#ffffff,#1a171d);--code:light-dark(#f6f4f8,#0c0b0e);--soft:light-dark(#faf8fb,#18151b);
+  --ok:light-dark(#1d5fd1,#7fb0ff);--ok2:light-dark(#e8f0ff,#16233d);
+  --hl:light-dark(#fff1a0,#4a3f0c);--hl2:light-dark(#d9b400,#c9a52a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+p code,td code,li code,h2 code,h3 code{font-size:.88em;background:var(--code);border-radius:5px;padding:1px 5px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1280px;margin:0 auto}
+@media(min-width:980px){.shell{grid-template-columns:250px minmax(0,1fr)}}
+/* 왼쪽 단원 목록 */
+.side{padding:20px 16px;border-bottom:1.5px solid var(--line)}
+.side .brand{display:block;text-decoration:none;font-weight:700;font-size:19px;line-height:1.3;margin-bottom:12px}
+.side .brand small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.units{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.units a{flex:none;display:flex;gap:8px;align-items:center;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;font-size:15px;white-space:nowrap}
+.units a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff}
+.units a[aria-current=page] .no{color:#fff}
+.units .no{font:600 13px "JetBrains Mono",monospace;color:var(--red)}
+.side .quizlink{display:none}
+@media(min-width:980px){
+  .side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-bottom:0;border-right:1.5px solid var(--line);padding:28px 14px}
+  .units{flex-direction:column;overflow:visible}
+  .units a{border-radius:10px;border-color:transparent;white-space:normal}
+  .units a:hover{background:var(--red2)}
+  .side .quizlink{display:block;margin-top:16px;border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;text-decoration:none;text-align:center;font-weight:700}
+}
+main{padding:clamp(20px,3vw,44px) max(4vw,16px) 60px}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h2{text-wrap:balance}
+h3{font-size:19px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 10px;font-size:14px}
+/* 처음 화면 */
+.lede{font-size:17px;max-width:62ch;margin:0 0 6px}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px;padding:0;list-style:none;font-size:14px}
+.how li{border:1.5px dashed var(--line);border-radius:10px;padding:6px 12px}
+.how b{color:var(--red)}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tile{display:flex;flex-direction:column;gap:4px;text-decoration:none;border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--card);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--red);transform:translateY(-2px)}
+.tile .no{font:600 28px/1 "JetBrains Mono",monospace;color:var(--red)}
+.tile b{font-size:18px;margin-top:6px}
+.tile small{color:var(--mute);margin-top:auto;padding-top:6px}
+/* 단원 화면 */
+.hero{display:flex;gap:clamp(14px,3vw,28px);align-items:flex-start;margin-bottom:22px}
+.hero .no{font:600 clamp(56px,9vw,92px)/.9 "JetBrains Mono",monospace;color:var(--red)}
+.hero .kicker{margin:0;color:var(--red);font-weight:700;font-size:14px}
+.hero h2{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:2px 0 8px}
+.hero .quote{margin:0;font-size:18px;font-weight:500;padding-left:12px;border-left:4px solid var(--hl2)}
+.glance{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:22px}
+.gbox{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;background:var(--card)}
+.mems{background:var(--hl);border-color:var(--hl2)}
+.mems ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mems a{display:flex;gap:10px;text-decoration:none;padding:5px 6px;border-radius:8px;line-height:1.55}
+.mems a:hover{background:rgb(0 0 0/.06)}
+.mems .cn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 12px "JetBrains Mono",monospace;margin-top:2px}
+.mems code{background:rgb(255 255 255/.55)}
+.tbl{overflow-x:auto;margin:6px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink)}
+.sumt td:last-child code{white-space:nowrap}
+.sumt td:first-child{font-weight:500;min-width:9em;width:38%}
+.words td:first-child{font-weight:700;white-space:nowrap}
+.fold{border:1.5px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:14px;background:var(--soft)}
+.fold summary{cursor:pointer;min-height:48px;display:flex;align-items:center;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary h3{margin:0;font-size:17px}
+.fold summary::after{content:"접기";margin-left:auto;color:var(--mute);font-size:13px}
+.fold:not([open]) summary::after{content:"펼치기"}
+.fold[open]{padding-bottom:16px}
+.tale p{font-size:17px;margin:0}
+.cards-hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:34px 0 14px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1.5px solid var(--line)}
+.cards-hd h3{margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:4px}
+.toc a{width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:8px;text-decoration:none;font:600 13px "JetBrains Mono",monospace}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+.note{color:var(--mute);font-size:14px;border-left:3px solid var(--line);padding-left:10px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,26px);margin-bottom:18px;background:var(--card);scroll-margin-top:80px}
+.card:target{border-color:var(--red);box-shadow:0 0 0 3px var(--red2)}
+.card h3{display:flex;gap:12px;align-items:center;font-size:21px;line-height:1.35;margin-bottom:12px}
+.card h3 .cn{flex:none;width:36px;height:36px;border-radius:10px;background:var(--red);color:#fff;display:grid;place-items:center;font:600 16px "JetBrains Mono",monospace}
+.story p{font-size:17px;margin:0 0 6px}
+.blk{margin-top:14px}
+.blk p{margin:0 0 6px}
+.lb{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--mute);margin-bottom:4px}
+pre{margin:0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.6;tab-size:4}
+pre.pic{background:var(--soft);border:1.5px dashed var(--line)}
+pre.code{background:light-dark(#1d1b22,#0c0b0e);color:#f3eff6}
+pre.code .cm{color:#9fe3b4}
+.res p{background:var(--ok2);border-radius:10px;padding:10px 14px;margin:0}
+.res .lb{color:var(--ok)}
+.mem{margin-top:16px;background:var(--hl);border-left:6px solid var(--hl2);border-radius:10px;padding:10px 16px}
+.mem .lb{color:light-dark(#7a5d00,#f0d36a)}
+.mem p{margin:0;font-size:18px;font-weight:700}
+.mem code{background:rgb(255 255 255/.55)}
+.warn{border:2px solid var(--red);border-radius:14px;padding:18px 20px;margin:30px 0 18px;background:var(--red2)}
+.warn h3{color:var(--red)}
+.warnt th{border-bottom-color:var(--red)}
+.warnt td:nth-child(2){color:var(--red)}
+.warnt td:last-child{font-weight:700}
+.quiz{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
+.quiz details{margin:4px 0 14px;border-radius:10px;background:var(--soft);padding:2px 14px}
+.quiz summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--ok);font-weight:700;font-size:14px}
+.quiz details p{margin:0 0 10px}
+.quiz > p{margin:12px 0 4px}
+.pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:28px}
+.pager a{border:1.5px solid var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;text-decoration:none;display:flex;align-items:center}
+.pager .go{background:var(--ink);color:var(--bg)}
+.top{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);display:grid;place-items:center;text-decoration:none;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.top.on{opacity:1;pointer-events:auto}
+footer{color:var(--mute);font-size:13px;margin-top:40px}
+@media(max-width:700px){.hero{flex-direction:column;gap:4px}.cards-hd{flex-wrap:nowrap}.cards-hd h3{display:none}.toc{flex-wrap:nowrap;overflow-x:auto}.toc a{flex:none}}
+@media(prefers-reduced-motion:reduce){.tile,.top{transition:none}.tile:hover{transform:none}}
+@media print{.side,.cards-hd,.pager,.top{display:none}.view{display:block!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#">데이터분석 쉬운 가이드<small>처음 배우는 사람용 · 11단원</small></a>
+    <nav class="units" aria-label="단원"><a href="#" data-u="home"><span class="no">··</span>처음 화면</a><!--NAV--></nav>
+    <a class="quizlink" href="../데이터분석_퀴즈/">다 읽었으면 퀴즈 풀기 →</a>
+  </aside>
+  <main id="main">
+    <section class="view" id="view-home">
+      <h1>데이터분석 쉬운 가이드</h1>
+      <p class="lede">수업 코드 11개를 동화처럼 쉬운 말로 옮겼어요. 단원을 고르면 맨 위에 <mark style="background:var(--hl);color:inherit;padding:0 4px;border-radius:4px">꼭 기억할 것</mark>과 한 장 요약이 먼저 나와요. 그것만 봐도 그 단원의 핵심을 알 수 있어요.</p>
+      <ul class="how">
+        <li><b>1</b> 단원 고르기</li><li><b>2</b> 노란 칸「꼭 기억할 것」 읽기</li><li><b>3</b> 카드 하나씩 읽고 코드 따라 치기</li><li><b>4</b> 스스로 확인 → 퀴즈</li>
+      </ul>
+      <div class="tiles"><!--TILES--></div>
+      <footer>원본: 실습/데이터분석_쉬운가이드 (카드 <!--NCARDS-->장). 코드는 레포 맨 위 폴더(data-analysis-4)에서 실행하세요.</footer>
+    </section>
+<!--UNITS-->
+  </main>
+</div>
+<a class="top" href="#" id="top" aria-label="맨 위로">↑</a>
+<script>
+{
+const views = [...document.querySelectorAll(".view")], navs = [...document.querySelectorAll(".units a")];
+function show() {
+  const h = decodeURIComponent(location.hash.slice(1)), u = h.split("-")[0];
+  // 단원 영역 id 는 view-uNN: #uNN 과 겹치면 브라우저가 멋대로 그 영역으로 스크롤한다
+  const id = /^u\d\d$/.test(u) && document.getElementById("view-" + u) ? u : "home";
+  for (const v of views) v.hidden = v.id !== "view-" + id;
+  for (const a of navs) a.dataset.u === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  const v = document.getElementById("view-" + id);
+  document.title = (id === "home" ? "" : v.dataset.title + " · ") + "데이터분석 쉬운 가이드";
+  const t = h.includes("-") && document.getElementById(h);
+  const cur = navs.find(a => a.dataset.u === id), nav = cur.parentNode;  // 좁은 화면: 단원 줄만 옆으로 밀고 페이지는 안 움직임
+  nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - 16;
+  if (t) t.scrollIntoView({block: "start"}); else window.scrollTo(0, 0);
+}
+addEventListener("hashchange", show);
+document.getElementById("top").onclick = e => { e.preventDefault(); window.scrollTo(0, 0); };
+addEventListener("scroll", () => document.getElementById("top").classList.toggle("on", scrollY > 900), {passive: true});
+show();
+}
+</script>
+</body>
+</html>
