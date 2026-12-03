@@ -66,6 +66,7 @@ pre{background:var(--code);border-radius:10px;padding:14px 16px;overflow-x:auto;
 .nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
 .nav button{border:1.5px solid var(--ink);background:none;border-radius:10px;padding:10px 18px;min-height:44px}
 .nav .go{background:var(--ink);color:var(--bg)}
+.nav[hidden]{display:none}
 .nav button:disabled{opacity:.35;cursor:default}
 .keys{color:var(--mute);font-size:13px;margin-top:10px}
 aside .sheet{border:2px solid var(--red);border-radius:10px;overflow:hidden;color:var(--red)}
@@ -90,6 +91,17 @@ aside .sheet{border:2px solid var(--red);border-radius:10px;overflow:hidden;colo
 .dlg p{margin:0 0 16px}
 .dlg .nav{margin:0;justify-content:flex-end}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:6px 0 4px}
+.big b{font-size:clamp(44px,8vw,64px);line-height:1;font-variant-numeric:tabular-nums;color:var(--red)}
+.big span{font-size:20px;font-weight:700}
+.rs h3{font-size:16px;margin:22px 0 8px}
+.ul{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:6px 12px;align-items:center;font-size:15px}
+.ul i{height:8px;background:var(--red2);border-radius:4px;overflow:hidden}.ul i i{display:block;background:var(--ok)}
+.ul span:nth-child(3n){text-align:end;font-variant-numeric:tabular-nums}
+.jl{display:flex;flex-wrap:wrap;gap:6px}
+.jl button{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px}
+.jl button:hover{border-color:var(--red)}
+.rs .nav{justify-content:flex-start}
 footer{color:var(--mute);font-size:13px}
 aside summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 @media(max-width:899px){aside details:not([open]) .sheet{display:none}}
@@ -182,7 +194,11 @@ function renderQ() {
   const l = list();
   if (st.i >= l.length) st.i = Math.max(0, l.length - 1);
   const q = l[st.i];
-  $("prev").disabled = st.i <= 0; $("next").disabled = st.i >= l.length - 1;
+  if (showRes) return renderRes();
+  const last = st.i >= l.length - 1;
+  $("prev").disabled = st.i <= 0; $("next").disabled = !l.length;
+  $("next").textContent = last ? "채점하기" : "다음 문제";
+  document.querySelector("section > .nav").hidden = false;
   if (!q) { $("q").innerHTML = `<p class="empty">${st.wrong ? "틀린 문제가 없어요. 잘했어요." : "문제가 없어요."}</p>`; return; }
   const a = st.a[q.no], done = a !== undefined;
   $("q").innerHTML = `<div class="meta"><span class="tag">${esc(q.unit + " " + q.unitTitle)}</span><span>${q.no}번 · 이 목록에서 ${st.i + 1}/${l.length}</span></div>
@@ -198,6 +214,23 @@ function renderQ() {
     <div class="ex${done ? " on" : ""}">${done ? `<div class="res ${a === q.answer ? "o" : "x"}">${a === q.answer ? "맞았어요" : `틀렸어요 · 정답은 ${NUM[q.answer]}`}</div>
       <p>${esc(q.explain)}</p><p class="src">출처: ${esc(q.source)}</p><button class="hintb retry" data-retry="${q.no}">이 문제 다시 풀어보기</button>` : ""}</div>`;
 }
+function renderRes() {
+  const qs = st.unit === "all" ? Q : Q.filter(q => q.unit === st.unit), {ok, done} = score(qs);
+  const left = qs.filter(q => st.a[q.no] === undefined), bad = qs.filter(q => st.a[q.no] !== undefined && st.a[q.no] !== q.answer);
+  const pct = Math.round(ok / qs.length * 100);
+  const msg = pct >= 90 ? "아주 잘했어요. 거의 다 알고 있어요." : pct >= 70 ? "잘했어요. 틀린 문제만 다시 보면 돼요." : pct >= 50 ? "절반 넘게 맞혔어요. 틀린 문제의 해설을 읽어 보세요." : "처음엔 다 이래요. 가이드를 한 번 더 읽고 다시 풀어 봐요.";
+  const jb = l => `<div class="jl">${l.map(q => `<button data-jump="${q.no}">${q.no}번</button>`).join("")}</div>`;
+  document.querySelector("section > .nav").hidden = true;
+  $("q").innerHTML = `<div class="rs"><div class="meta"><span class="tag">${st.unit === "all" ? "전체 55문제" : esc(st.unit + " " + (units.find(x => x[0] === st.unit) || [, ""])[1])}</span></div>
+    <h2>채점 결과</h2>
+    <div class="big"><b>${ok}</b><span>/ ${qs.length} 맞힘 · ${pct}점</span></div>
+    <p class="sub">${esc(msg)}${left.length ? ` 아직 안 푼 문제가 ${left.length}개 있어요.` : ""}</p>
+    ${st.unit === "all" ? `<h3>단원별</h3><div class="ul">${units.map(([u, t]) => { const uq = Q.filter(q => q.unit === u), s = score(uq);
+      return `<span>${esc(u + " " + t)}</span><i><i style="width:${s.ok / uq.length * 100}%"></i></i><span>${s.ok}/${uq.length}</span>`; }).join("")}</div>` : ""}
+    ${bad.length ? `<h3>틀린 문제 ${bad.length}개 (누르면 해설로 가요)</h3>${jb(bad)}` : done ? `<h3>틀린 문제가 없어요.</h3>` : ""}
+    ${left.length ? `<h3>안 푼 문제 ${left.length}개</h3>${jb(left)}` : ""}
+    <div class="nav"><button data-back>문제로 돌아가기</button>${bad.length ? `<button data-wrongonly>틀린 문제만 다시 보기</button>` : ""}<button class="go" data-again>처음부터 다시 풀기</button></div></div>`;
+}
 function render() { renderTop(); renderQ(); renderSheet(); save(); }
 function pick(k) {
   const q = list()[st.i];
@@ -212,31 +245,37 @@ function jump(no) {
   if (matchMedia("(max-width:899px)").matches) $("q").scrollIntoView({block: "start"});
 }
 const hintOn = {};
+let showRes = false;
 let onYes = null;
 function ask(msg, fn) { $("dlgT").textContent = msg; onYes = fn; $("dlg").classList.add("on"); $("dlgYes").focus(); }
 const closeDlg = () => { $("dlg").classList.remove("on"); onYes = null; };
 
 $("q").addEventListener("click", e => {
+  const j = e.target.closest("[data-jump]"); if (j) { showRes = false; jump(+j.dataset.jump); return; }
+  if (e.target.closest("[data-back]")) { showRes = false; render(); return; }
+  if (e.target.closest("[data-wrongonly]")) { showRes = false; st.wrong = true; st.i = 0; $("onlyWrong").setAttribute("aria-pressed", "true"); render(); return; }
+  if (e.target.closest("[data-again]")) { $("reset").click(); return; }
   const r = e.target.closest("[data-retry]"); if (r) { delete st.a[r.dataset.retry]; delete hintOn[r.dataset.retry]; render(); return; }
   const h = e.target.closest("[data-hint]"); if (h) { hintOn[h.dataset.hint] = true; renderQ(); return; }
   const b = e.target.closest("[data-k]"); if (b) pick(+b.dataset.k);
 });
-$("units").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) { st.unit = b.dataset.u; st.i = 0; render(); } });
-$("sheet").addEventListener("click", e => { const b = e.target.closest("[data-no]"); if (b) jump(+b.dataset.no); });
-$("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
-$("onlyWrong").onclick = () => { st.wrong = !st.wrong; st.i = 0; $("onlyWrong").setAttribute("aria-pressed", st.wrong); render(); };
+$("units").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) { showRes = false; st.unit = b.dataset.u; st.i = 0; render(); } });
+$("sheet").addEventListener("click", e => { const b = e.target.closest("[data-no]"); if (b) { showRes = false; jump(+b.dataset.no); } });
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => { if (st.i >= list().length - 1) { showRes = true; render(); $("q").scrollIntoView({block: "nearest"}); } else go(1); };
+$("onlyWrong").onclick = () => { showRes = false; st.wrong = !st.wrong; st.i = 0; $("onlyWrong").setAttribute("aria-pressed", st.wrong); render(); };
 $("reset").onclick = () => {
   const u = st.unit === "all" ? null : st.unit;
   ask(u ? `${u}단원 답을 지우고 다시 풀까요?` : "55문제 답을 모두 지우고 다시 풀까요?", () => {
     for (const q of Q) if (!u || q.unit === u) delete st.a[q.no];
-    st.i = 0; st.wrong = false; $("onlyWrong").setAttribute("aria-pressed", "false"); render();
+    st.i = 0; st.wrong = false; showRes = false; $("onlyWrong").setAttribute("aria-pressed", "false"); render();
   });
 };
 $("dlgNo").onclick = closeDlg;
 $("dlgYes").onclick = () => { const f = onYes; closeDlg(); if (f) f(); };
 document.addEventListener("keydown", e => {
   if ($("dlg").classList.contains("on")) { if (e.key === "Escape") closeDlg(); return; }
-  if (e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey || showRes) return;
   if (/^[1-4]$/.test(e.key)) pick(+e.key - 1);
   else if (e.key === "h" || e.key === "H") { const q = list()[st.i]; if (q && q.hint) { hintOn[q.no] = true; renderQ(); } }
   else if (e.key === "ArrowRight") go(1);
