@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터분석 점검 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 시험장. 군더더기 없이 문제와 답만.
+   IDEA: 컴퓨터용 OMR 답안지. 고르면 칸이 사인펜으로 칠해진다.
+   PICTURE: 문제 카드 자체 + 옆의 OMR 답안지(단원=5줄 묶음).
+   COLOUR and TYPE: 흰 종이, 먹색 사인펜, OMR 인쇄 빨강. IBM Plex Sans KR + JetBrains Mono(코드만).
+   LAYOUT: 왼쪽 문제, 오른쪽 답안지(900px 이상). 좁으면 문제 아래로. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121014);--ink:light-dark(#18171c,#efeaf0);--mute:light-dark(#5d5a66,#a9a3b0);
+  --red:light-dark(#d4294a,#ff7088);--red2:light-dark(#fdebef,#33171f);--line:light-dark(#f0b9c5,#5a2a36);
+  --card:light-dark(#ffffff,#1a171d);--code:light-dark(#f6f4f8,#0c0b0e);--ok:light-dark(#1d5fd1,#7fb0ff);--ok2:light-dark(#e8f0ff,#16233d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mute);margin:0}
+.score{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-top:14px}
+.score b{font-size:28px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--red2);border-radius:4px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+.units button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.units button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.units small{opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums}
+.wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 300px}}
+.q{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:clamp(18px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+.tag{background:var(--red2);color:var(--red);border-radius:6px;padding:2px 8px;font-weight:500}
+.q h2{font-size:22px;line-height:1.35;margin:10px 0 6px}
+.q p.ask{font-size:17px;margin:0 0 14px;white-space:pre-wrap}
+pre{background:var(--code);border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;margin:0 0 16px;tab-size:4}
+.ch{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ch button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:start;background:none;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:52px}
+.ch button:hover:not(:disabled){border-color:var(--red);background:var(--red2)}
+.ch button:disabled{cursor:default}
+.ch .t{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px}
+.ch .t.mono{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ch .pick .bub{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ch .right{border-color:var(--ok);background:var(--ok2)}
+.ch .right .bub{border-color:var(--ok);background:var(--ok);color:#fff}
+.ch .wrong{border-color:var(--red);background:var(--red2)}
+.ch .mark{margin-left:auto;flex:none;font-size:13px;font-weight:700;padding-top:4px}
+.right .mark{color:var(--ok)}.wrong .mark{color:var(--red)}
+.ex{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px;display:none}
+.ex.on{display:block}
+.ex .res{font-weight:700;font-size:17px}
+.ex .res.o{color:var(--ok)}.ex .res.x{color:var(--red)}
+.ex p{margin:6px 0;white-space:pre-wrap}
+.ex .src{color:var(--mute);font-size:14px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.nav button{border:1.5px solid var(--ink);background:none;border-radius:10px;padding:10px 18px;min-height:44px}
+.nav .go{background:var(--ink);color:var(--bg)}
+.nav button:disabled{opacity:.35;cursor:default}
+.keys{color:var(--mute);font-size:13px;margin-top:10px}
+aside .sheet{border:2px solid var(--red);border-radius:10px;overflow:hidden;color:var(--red)}
+.sheet .hd{display:grid;grid-template-columns:56px repeat(4,1fr);background:var(--red);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:6px 0}
+.blk{border-top:1.5px solid var(--red)}
+.blk:first-of-type{border-top:0}
+.blk .ut{font-size:12px;padding:4px 8px;background:var(--red2);display:flex;justify-content:space-between;gap:6px}
+.blk .ut span:last-child{font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:56px repeat(4,1fr);align-items:center;width:100%;border:0;background:none;padding:3px 0;min-height:32px;color:var(--red)}
+.row:hover{background:var(--red2)}
+.row.cur{background:var(--red2);box-shadow:inset 3px 0 var(--red)}
+.row .n{font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
+.row .o{justify-self:center;width:18px;height:22px;border:1.5px solid var(--red);border-radius:9px;font-size:10px;display:grid;place-items:center}
+.row .o.f{background:var(--ink);border-color:var(--ink);color:transparent}
+.row .o.a{outline:2px solid var(--ok);outline-offset:1px}
+.side-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.side-tools button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;font-size:14px}
+.side-tools button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}
+.dlg div{background:var(--card);border-radius:14px;padding:22px;max-width:380px;width:100%}
+.dlg p{margin:0 0 16px}
+.dlg .nav{margin:0;justify-content:flex-end}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+footer{color:var(--mute);font-size:13px}
+aside summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+@media(max-width:899px){aside details:not([open]) .sheet{display:none}}
+@media(min-width:900px){aside summary{display:none}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+@media(max-width:600px){.units{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.units button{flex:none;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>데이터분석 점검 퀴즈</h1>
+  <p class="sub">01~11 단원, 단원마다 5문제씩 4지선다. 고르면 바로 채점하고 해설이 나와요.</p>
+  <div class="score">
+    <span><b id="sOk">0</b> 맞힘</span><span><b id="sDone">0</b> / <span id="sAll">0</span> 풀었음</span><span id="sPct" class="sub"></span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="units" id="units" role="group" aria-label="단원 고르기"></div>
+</header>
+<main class="band wrap">
+  <section>
+    <article class="q" id="q" aria-live="polite"></article>
+    <div class="nav">
+      <button id="prev">이전 문제</button>
+      <button id="next" class="go">다음 문제</button>
+    </div>
+    <p class="keys">키보드: 1~4 고르기 · ← → 이동</p>
+  </section>
+  <aside>
+    <details id="sheetBox" open>
+      <summary>OMR 답안지 펼치기</summary>
+      <div class="sheet" id="sheet"></div>
+    </details>
+    <div class="side-tools">
+      <button id="onlyWrong" aria-pressed="false">틀린 문제만</button>
+      <button id="reset">다시 풀기</button>
+    </div>
+  </aside>
+</main>
+<footer class="band">문제 출처: 실습/데이터분석_점검문제 (P-1~P-55). 푼 기록은 이 브라우저에만 저장돼요.</footer>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div><p id="dlgT"></p><div class="nav"><button id="dlgNo">취소</button><button id="dlgYes" class="go">지우기</button></div></div>
+</div>
+<script>
+{
+const Q = [{"no": 1, "unit": "01", "unitTitle": "데이터분석이란", "title": "숨은 글자 BOM", "q": "아래 코드를 레포 최상위에서 돌리면 무엇이 찍힐까요?", "code": "with open(\"data/17_열처리.csv\", encoding=\"utf-8\") as f:\n    names = f.readline().strip().split(\",\")\nprint(repr(names[0]), \"측정시각\" in names)", "choices": ["'측정시각' True", "'측정시각' False", "'\\ufeff측정시각' False", "'\\ufeff측정시각' True"], "answer": 2, "explain": "파일 맨 앞의 BOM(\\ufeff)이 utf-8 로 읽으면 첫 열 이름에 붙어서, 이름이 '\\ufeff측정시각' 이 되고 \"측정시각\" 으로는 못 찾습니다. repr() 로 찍어야 숨은 글자가 보입니다. encoding=\"utf-8-sig\" 로 읽어야 '측정시각' True 가 나옵니다.", "source": "P-1 · 01 가이드 카드 3 · 함정 BOM"}, {"no": 2, "unit": "01", "unitTitle": "데이터분석이란", "title": "딕셔너리로 개수 세기", "q": "배치마다 줄 수를 세려고 합니다. 빈칸에 들어갈 코드는? (rows 는 17_열처리.csv 의 44줄, 1번 칸이 배치)", "code": "counts = {}\nfor row in rows:\n    counts[row[1]] = ______\nprint(counts)", "choices": ["counts.get(row[1], 0) + 1", "counts[row[1]] + 1", "counts.get(row[1]) + 1", "len(counts) + 1"], "answer": 0, "explain": "get(열쇠, 0) 은 처음 보는 배치면 0 에서 시작해 주므로 작대기 긋기처럼 셀 수 있습니다. counts[row[1]] 로 바로 꺼내면 처음 나온 이름에서 KeyError 가 나고, get 에 0 을 빼면 None + 1 이라 TypeError 입니다.", "source": "P-2 · 01 가이드 카드 1 · 카드 5"}, {"no": 3, "unit": "01", "unitTitle": "데이터분석이란", "title": "평균만 보면 놓치는 것", "q": "세 배치의 온도는 평균 858.42 · 859.81 · 860.42, 흔들림(평균절대편차) 1.82 · 0.87 · 1.27, 범위 9.8 · 5.3 · 8.5 입니다. 옳은 것은?", "code": "", "choices": ["평균 차이가 2도 안팎이니 세 배치는 비슷하다고 보고해도 충분하다", "로트A 는 로트B 보다 두 배 넘게 흔들려서, 평균만 보면 이 차이를 놓친다", "범위가 가장 큰 로트A 가 평균도 가장 높으니 범위 하나만 봐도 된다", "흔들림은 최대와 최소의 차이라서 범위와 언제나 같은 순서로 나온다"], "answer": 1, "explain": "평균 차이는 최대 2.0도뿐이지만 흔들림은 1.82 대 0.87 로 두 배가 넘습니다. 어느 숫자를 보느냐에 따라 결론이 뒤집히니 평균·범위·흔들림을 같이 봐야 합니다. 로트A 는 평균이 가장 낮고, 흔들림은 범위가 아니라 평균에서 떨어진 거리의 평균입니다.", "source": "P-3 · 01 가이드 카드 6 · 카드 7 · 함정 평균 하나로 보고"}, {"no": 4, "unit": "01", "unitTitle": "데이터분석이란", "title": "빈 칸을 0 으로 채우면", "q": "아래 코드의 출력은?", "code": "vals = [\"80\", \"\", \"70\", \"\"]\nzero = [0.0 if v == \"\" else float(v) for v in vals]\nskip = [float(v) for v in vals if v != \"\"]\nprint(sum(zero) / len(zero), sum(skip) / len(skip))", "choices": ["75.0 75.0", "37.5 37.5", "75.0 37.5", "37.5 75.0"], "answer": 3, "explain": "0 을 더해도 합(150)은 그대로인데 나누는 개수가 2 에서 4 로 늘어서 37.5 가 됩니다. 빈 칸은 0 이 아니라 '모름'이라 빼고 내면 75.0 입니다. 실제 OP값도 같은 이유로 74.96(114개) 대 71.21(120개)로 갈립니다.", "source": "P-4 · 01 가이드 카드 11 · 함정 빈 칸을 0 으로 채움"}, {"no": 5, "unit": "01", "unitTitle": "데이터분석이란", "title": "abs 를 빼면", "q": "rows 는 17_열처리.csv 의 44줄(2번 칸이 온도, 글자)입니다. 아래 코드의 출력은?", "code": "temps = [float(row[2]) for row in rows]\navg = sum(temps) / len(temps)\nspread = sum(abs(t - avg) for t in temps) / len(temps)\nprint(len([t for t in temps if abs(t - avg) > 3 * spread]),\n      len([t for t in temps if t - avg > 3 * spread]))", "choices": ["3 3", "3 1", "1 3", "4 2"], "answer": 1, "explain": "abs 를 씌우면 위아래로 튄 줄이 모두 잡혀 3건(852.1·854.3·865.6)입니다. abs 를 빼면 평균보다 높은 쪽만 남아 865.6 하나뿐이고, 낮게 튄 '승온' 두 줄을 놓칩니다. 오류가 안 나서 더 위험합니다.", "source": "P-5 · 01 가이드 카드 8"}, {"no": 6, "unit": "02", "unitTitle": "NumPy 배열과 묶음계산", "title": "리스트와 배열의 곱셈", "q": "아래 코드의 출력은?", "code": "temps = [30, 31]\narr = np.array(temps)\nprint(temps * 2, arr * 2)", "choices": ["[60, 62] [60 62]", "[30, 31, 30, 31] [30 31 30 31]", "[60, 62] [30 31 30 31]", "[30, 31, 30, 31] [60 62]"], "answer": 3, "explain": "리스트의 * 2 는 계산이 아니라 두 번 이어 붙이기라 [30, 31, 30, 31] 이 됩니다. 배열은 값마다 곱해서(벡터화) [60 62] 입니다. 리스트는 쉼표로, 배열은 공백으로 찍히는 것도 구별 포인트입니다.", "source": "P-6 · 02 가이드 카드 1"}, {"no": 7, "unit": "02", "unitTitle": "NumPy 배열과 묶음계산", "title": "astype(int) 와 반올림", "q": "아래 코드의 출력은?", "code": "raw = np.array([1.7, -1.7, 2.5])\nprint(raw.astype(int), np.round(raw).astype(int))", "choices": ["[ 1 -1  2] [ 2 -2  2]", "[ 2 -2  3] [ 2 -2  3]", "[ 1 -1  2] [ 2 -2  3]", "[ 1 -2  2] [ 2 -2  2]"], "answer": 0, "explain": "astype(int) 는 반올림이 아니라 소수점 아래를 버려서 1.7 은 1, -1.7 은 -1 입니다. np.round 는 딱 가운데 값을 짝수 쪽으로 붙여서 2.5 가 3 이 아니라 2 가 됩니다. -1.7 을 -2 로 만드는 건 내림(np.floor)입니다.", "source": "P-7 · 02 가이드 카드 3 · 함정 ① ②"}, {"no": 8, "unit": "02", "unitTitle": "NumPy 배열과 묶음계산", "title": "reshape 의 -1", "q": "(6, 2) 가 나오게 하려면 빈칸에 무엇을 넣어야 할까요?", "code": "seq = np.arange(12)\nprint(seq.reshape(______).shape)", "choices": ["2, -1", "6", "-1, 2", "-1, 6"], "answer": 2, "explain": "-1 은 '이쪽은 네가 계산해'라는 뜻이라 -1, 2 는 2칸씩, 줄 수는 12 ÷ 2 = 6 으로 정해져 (6, 2) 가 됩니다. 2, -1 은 2줄 6칸이라 (2, 6) 이고, 6 하나만 주면 12개를 6칸에 담을 수 없어 ValueError 입니다.", "source": "P-8 · 02 가이드 카드 4"}, {"no": 9, "unit": "02", "unitTitle": "NumPy 배열과 묶음계산", "title": "조건 두 개 겹치기", "q": "mct 는 10_mct_tool.csv 의 40행 5열 배열입니다. '전류 50 초과이면서 토크 100 초과'인 줄 수(1)를 세려면 빈칸에 무엇을 넣어야 할까요?", "code": "cur = mct[:, 2]\ntq = mct[:, 4]\nprint((______).sum())", "choices": ["(cur > 50) and (tq > 100)", "cur > 50 & tq > 100", "(cur > 50) | (tq > 100)", "(cur > 50) & (tq > 100)"], "answer": 3, "explain": "배열 조건은 & 로 겹치고 조건마다 괄호로 묶습니다. and 는 배열 전체를 참/거짓 하나로 정하려다 ValueError 가 나고, 괄호를 빼면 & 가 먼저 계산돼 TypeError 입니다. | 는 '하나라도'라서 4가 나옵니다.", "source": "P-9 · 02 가이드 카드 8"}, {"no": 10, "unit": "02", "unitTitle": "NumPy 배열과 묶음계산", "title": "평균·중앙값·axis", "q": "40행 5열 배열 mct 와 토크 열 tq 에 대한 설명입니다. 틀린 것은?", "code": "", "choices": ["토크 평균 10.7, 중앙값 2.0 이면 튀는 값이 평균을 끌어올린 것이다", "tq.std() 는 분모가 40 이라 Pandas 기본값(분모 39)과 다르게 나온다", "열별 평균을 내려면 mct.mean(axis=1) 을 써서 값 5개를 얻는다", "중앙값은 tq.median() 이 아니라 np.median(tq) 로 구해야 한다"], "answer": 2, "explain": "열마다 하나씩 얻으려면 위에서 아래로 훑는 axis=0 을 써야 값 5개가 나옵니다. axis=1 은 줄마다 하나라서 40개가 나오고, 첫 값 5161.29 처럼 단위가 섞인 뜻 없는 숫자가 됩니다. 나머지 셋은 모두 맞는 설명입니다.", "source": "P-10 · 02 가이드 카드 10 · 카드 11 · 함정 ③ ④ ⑤"}, {"no": 11, "unit": "03", "unitTitle": "NumPy 센서데이터와 이상탐지", "title": "길이가 다른 두 줄 합치기", "q": "아래 코드의 출력은?", "code": "a = np.arange(50.0)\nb = np.arange(49.0)\nprint(np.hstack([a, b]).shape)", "choices": ["(99,)", "(50, 2)", "ValueError 로 멈춘다", "(2, 50)"], "answer": 0, "explain": "hstack 은 한 줄로 길게 이어 붙이기라 길이가 달라도 아무 말 없이 (99,) 를 만듭니다. column_stack 이나 vstack 이었다면 길이가 달라 ValueError 로 멈췄을 겁니다. 그래서 합친 뒤엔 꼭 shape 을 확인합니다.", "source": "P-11 · 03 가이드 카드 2"}, {"no": 12, "unit": "03", "unitTitle": "NumPy 센서데이터와 이상탐지", "title": "nan 은 == 로 못 찾는다", "q": "아래 코드의 출력은?", "code": "vib = np.array([0.5, np.nan, 0.7, np.nan])\nprint((vib == np.nan).sum(), np.isnan(vib).sum(), np.nanmean(vib))", "choices": ["2 2 0.6", "0 2 0.6", "0 2 0.3", "2 2 nan"], "answer": 1, "explain": "nan 은 자기 자신과도 같지 않아서 == np.nan 은 늘 False 라 0 이 나옵니다. 빈 칸은 np.isnan 으로 세야 2 입니다. np.nanmean 은 nan 을 빼고 성한 2개로 나눠 0.6 이고, 4로 나누면 0.3 이 됩니다.", "source": "P-12 · 03 가이드 카드 3 · 카드 4 · 함정 ① ②"}, {"no": 13, "unit": "03", "unitTitle": "NumPy 센서데이터와 이상탐지", "title": "3시그마가 하나만 잡을 때", "q": "사이클타임은 눈으로 보면 4개가 수상한데 3시그마로는 6170 하나만 잡혔습니다(평균 201.21, 표준편차 895.21, 중앙값 22.60). 옳은 것은?", "code": "", "choices": ["임계값을 3 에서 2 로 낮추면 숨은 값 셋이 모두 잡힌다", "6170 을 지우고 다시 잰 결과만 최종 보고서에 남긴다", "사분위수(IQR) 울타리로 다시 재 보고, 두 방법의 답을 맞춰 본다", "평균과 중앙값이 9배 달라도 Z 점수는 그대로 믿어도 된다"], "answer": 2, "explain": "6170 하나가 표준편차를 895 까지 키워 다른 이상치를 숨겼습니다. 사분위수는 맨 끝 값에 끌려가지 않아 IQR 울타리로 [43 46 48 50] 넷이 다 잡힙니다. 임계값을 2로 낮춰도 [50] 하나뿐이고, 이상 탐지는 지우는 게 아니라 표시하는 일입니다.", "source": "P-13 · 03 가이드 카드 8 · 카드 10 · 함정 ④"}, {"no": 14, "unit": "03", "unitTitle": "NumPy 센서데이터와 이상탐지", "title": "이동평균과 차분의 개수", "q": "아래 코드의 출력은?", "code": "x = np.arange(10.0)\nma = np.convolve(x, np.ones(5) / 5, mode=\"valid\")\nprint(x.size, ma.size, np.diff(x).size)", "choices": ["10 10 10", "10 6 9", "10 5 9", "10 6 10"], "answer": 1, "explain": "mode=\"valid\" 는 5칸이 꽉 찬 자리만 계산해서 10 - 5 + 1 = 6 개가 되고, 차분은 이웃끼리 빼서 하나 줄어 9 개입니다. 개수가 줄어서 원본 시점과 자리가 어긋납니다. 그래서 이상 탐지는 이동평균이 아니라 원본으로 합니다.", "source": "P-14 · 03 가이드 카드 11 · 함정 ⑤"}, {"no": 15, "unit": "03", "unitTitle": "NumPy 센서데이터와 이상탐지", "title": "심판 셋의 깃발", "q": "줄 = 시점, 칸 = 센서인 깃발 표입니다. 아래 코드의 출력은?", "code": "hits = np.array([[True, False, False],\n                 [True, True, False],\n                 [True, True, True],\n                 [False, False, False]])\nvotes = hits.sum(axis=1)\nprint((votes >= 2).sum(), hits.any(axis=1).sum(), hits.all(axis=1).sum())", "choices": ["2 3 1", "3 2 1", "2 4 1", "2 3 0"], "answer": 0, "explain": "sum(axis=1) 은 시점마다 깃발 수 [1 2 3 0] 이라 둘 이상은 2개 시점입니다. any 는 하나라도 든 시점 3개, all 은 셋 다 든 시점 1개입니다. any 는 거짓 경보가, all 은 놓치는 게 생겨서 그 사이인 '둘 이상'으로 판정합니다.", "source": "P-15 · 03 가이드 카드 12"}, {"no": 16, "unit": "04", "unitTitle": "Pandas 표열기와 구조보기", "title": "describe 가 몰래 뺀 칸", "q": "아래 코드의 출력은? (이 표는 숫자 칸 5개, 글자 칸 2개)", "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\nprint(df.shape[1], df.describe().shape[1])", "choices": ["7 7", "7 5", "200 5", "5 7"], "answer": 1, "explain": "describe() 는 숫자 칸만 요약하고 글자 칸(측정시각, 가동상태)은 경고 없이 뺍니다. 그래서 7칸 표가 5칸 요약이 됩니다. '7 7' 을 골랐다면 describe 가 모든 칸을 요약한다고 생각한 것이고, 글자 칸까지 보려면 include=\"all\" 을 줍니다.", "source": "P-16 · 04 가이드 카드 8 · 함정 ⑤"}, {"no": 17, "unit": "04", "unitTitle": "Pandas 표열기와 구조보기", "title": "대괄호 한 겹과 두 겹", "q": "아래 코드의 출력은?", "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\noil = df[\"오일온도\"]\noil1 = df[[\"오일온도\"]]\nprint(oil.shape, oil1.shape)", "choices": ["(200, 1) (200, 1)", "(200,) (200,)", "(200,) (200, 1)", "(200, 1) (200,)"], "answer": 2, "explain": "이름 하나를 주면 열 하나(Series)라 (200,), 목록을 주면 한 칸짜리 표(DataFrame)라 (200, 1) 입니다. 화면 숫자는 비슷해 보여서 둘 다 같다고 착각하기 쉽습니다. 헷갈리면 꺼낸 직후 shape 를 찍습니다.", "source": "P-17 · 04 가이드 카드 2 · 함정 ②"}, {"no": 18, "unit": "04", "unitTitle": "Pandas 표열기와 구조보기", "title": "세미콜론 파일을 그냥 읽으면", "q": "칸을 ; 로 나눈 파일을 sep 없이 pd.read_csv 로 읽었습니다. 옳은 것은?", "code": "import pandas as pd\nsemi = pd.read_csv(\"data/12_metro_compressor_semicolon.csv\", encoding=\"utf-8-sig\")", "choices": ["오류 없이 (200, 1) 표가 되고, 열을 꺼낼 때 KeyError 가 난다", "read_csv 줄에서 바로 오류가 나서 구분자가 틀렸다는 걸 알려 준다", "판다스가 세미콜론을 알아서 찾아내 (200, 7) 표로 읽는다", "칸은 7개로 나뉘지만 글자로 읽혀서 모든 값이 NaN 이 된다"], "answer": 0, "explain": "read_csv 는 기본으로 쉼표에서만 칸을 나눕니다. 세미콜론 파일은 한 줄 전체가 한 칸이 되어 (200, 1) 이 되는데 오류는 안 납니다. 그래서 '바로 오류가 난다'는 틀렸고, 진짜 오류는 나중에 열을 꺼낼 때 KeyError 로 나옵니다. 읽자마자 shape 를 찍고 칸이 1개면 sep=\";\" 를 의심합니다.", "source": "P-18 · 04 가이드 카드 3 · 함정 ①"}, {"no": 19, "unit": "04", "unitTitle": "Pandas 표열기와 구조보기", "title": "섞인 데이터의 평균", "q": "모터전류는 정지 104줄(거의 0A)과 가동 96줄이 섞여 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\namp = df[\"모터전류\"]\nprint(round(amp.median(), 2), round(amp[df[\"가동상태\"] == \"가동\"].mean(), 2))", "choices": ["2.06 4.25", "0.04 2.06", "2.06 2.06", "0.04 4.25"], "answer": 3, "explain": "중앙값은 줄 세운 가운데 값인데, 정지가 절반 넘게 있어서 정지 쪽 값 0.04 가 됩니다. 가동 줄만 고르면 평균은 4.25 입니다. 2.06 은 정지와 가동을 섞은 전체 평균이라, 중앙값이나 가동 평균 자리에 오면 틀립니다.", "source": "P-19 · 04 가이드 카드 9 · 함정 ⑥"}, {"no": 20, "unit": "04", "unitTitle": "Pandas 표열기와 구조보기", "title": "저장했다 다시 읽어도 7칸", "q": "30줄 7칸 표를 저장했다가 다시 읽어도 (30, 7) 이 되게 하려면 빈칸에 무엇을 넣어야 할까요?", "code": "import pandas as pd\nsmall = pd.read_csv(\"data/12_metro_small.csv\", encoding=\"utf-8-sig\")\nsmall.to_csv(\"out.csv\", encoding=\"utf-8-sig\", ______)\nprint(pd.read_csv(\"out.csv\", encoding=\"utf-8-sig\").shape)", "choices": ["header=False", "index_col=0", "index=False", "sep=\",\""], "answer": 2, "explain": "to_csv 는 기본으로 판다스가 붙인 줄 번호(0, 1, 2 ...)까지 저장해서, 다시 읽으면 Unnamed: 0 칸이 생겨 8칸이 됩니다. index=False 로 번호표를 빼고 저장합니다. index_col 은 읽을 때(read_csv) 쓰는 옵션이라 to_csv 에 넣으면 TypeError 이고, sep=\",\" 는 기본값과 같아 여전히 8칸입니다.", "source": "P-20 · 04 가이드 카드 12 · 함정 ⑨"}, {"no": 21, "unit": "05", "unitTitle": "Pandas 고르기 정렬 합치기", "title": "똑같은 0:5", "q": "small 은 이름표가 0부터 차례로 붙은 30줄 표입니다. 아래 코드의 출력은?", "code": "import pandas as pd\nsmall = pd.read_csv(\"data/13_diecasting_small.csv\", encoding=\"utf-8-sig\")\nprint(len(small.loc[0:5]), len(small.iloc[0:5]))", "choices": ["5 5", "6 5", "6 6", "5 6"], "answer": 1, "explain": "loc 은 이름표 구간이라 끝(5)을 포함해서 0~5 여섯 줄, iloc 은 파이썬 목록처럼 끝을 빼서 0~4 다섯 줄입니다. 오류 없이 숫자만 달라지는 함정이라 둘 다 5 라고 생각하기 쉽습니다. 고른 뒤엔 len() 으로 줄 수를 셉니다.", "source": "P-21 · 05 가이드 카드 2 · 함정 1"}, {"no": 22, "unit": "05", "unitTitle": "Pandas 고르기 정렬 합치기", "title": "빈 칸은 어느 쪽에도 안 들어가요", "q": "형체력 열에는 빈 칸이 14개 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nmask = shot[\"형체력\"] > 300\nprint(int(mask.sum()), int((shot[\"형체력\"] <= 300).sum()), len(shot[~mask]))", "choices": ["80 120 120", "80 106 106", "80 120 106", "80 106 120"], "answer": 3, "explain": "빈 칸은 어떤 비교를 해도 False 라서 '300 초과'에도 '300 이하'에도 안 들어갑니다. 그래서 80 + 106 = 186 으로 200 이 안 됩니다. 그런데 ~mask 는 False 를 True 로 뒤집으니 빈 칸 14줄까지 들어가 120 줄입니다. '300 이하'와 '300 초과가 아님'은 다른 말입니다.", "source": "P-22 · 05 가이드 카드 4 · 함정 3"}, {"no": 23, "unit": "05", "unitTitle": "Pandas 고르기 정렬 합치기", "title": "query 안에서 바깥 변수 쓰기", "q": "변수 limit 보다 형체력이 큰 줄을 query 로 고르려 합니다. 빈칸에 알맞은 것은?", "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nlimit = 370\nbig = shot.query(______)\nprint(big.shape)", "choices": ["\"형체력 > @limit\"", "\"형체력 > limit\"", "형체력 > @limit", "\"형체력 > {limit}\""], "answer": 0, "explain": "query 는 조건을 따옴표 안 글자로 받고, 그 안에서 바깥 변수는 @ 를 붙여 부릅니다. @ 없이 limit 만 쓰면 열 이름으로 찾다가 못 찾아 오류가 납니다. 따옴표를 빼면 파이썬 문법 오류이고, {limit} 은 f 를 안 붙인 글자라 값이 안 들어갑니다.", "source": "P-23 · 05 가이드 카드 6"}, {"no": 24, "unit": "05", "unitTitle": "Pandas 고르기 정렬 합치기", "title": "작은 순 정렬의 맨 뒤", "q": "형체력 열에는 빈 칸이 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nup = shot.sort_values(\"형체력\")\nprint(up[\"형체력\"].tail(1).tolist(), shot[\"형체력\"].max())", "choices": ["[384.0] 384.0", "[nan] nan", "[nan] 384.0", "[382.0] 384.0"], "answer": 2, "explain": "sort_values 는 빈 칸을 기본으로 맨 뒤에 세웁니다. 작은 순 정렬의 맨 뒤는 '제일 큰 값' 자리라 거기에 nan 이 섭니다. 반면 max() 는 빈 칸을 빼고 계산해서 384.0 입니다. 제일 큰 값은 tail 말고 max 나 nlargest 로 묻습니다.", "source": "P-24 · 05 가이드 카드 7 · 함정 4"}, {"no": 25, "unit": "05", "unitTitle": "Pandas 고르기 정렬 합치기", "title": "merge 에 대해 틀린 것", "q": "샷 로그(200줄)에 설비 대장을 pd.merge 로 붙입니다. 틀린 것은?", "code": "", "choices": ["indicator=True 를 주면 _merge 열로 어느 쪽에서 온 줄인지 볼 수 있다", "how 를 안 적으면 left 로 붙어서 로그 200줄이 그대로 남는다", "대장 키가 중복이면 validate=\"many_to_one\" 이 MergeError 로 멈춘다", "left 로 붙여 빈 칸이 생기면 정수 열 도입연도가 float64 가 된다"], "answer": 1, "explain": "how 의 기본값은 left 가 아니라 inner 입니다. 그래서 how 를 안 적으면 대장에 없는 DIE-C-01 의 15줄이 경고 없이 빠져 185줄이 됩니다. 나머지 셋은 모두 맞는 말입니다. 붙인 뒤에는 꼭 줄 수를 셉니다.", "source": "P-25 · 05 가이드 카드 9·10 · 함정 5·6·7"}, {"no": 26, "unit": "06", "unitTitle": "그룹집계와 상관관계", "title": "빈 칸은 세지 않아요", "q": "밸브상태 복사본에 빈 칸 3개를 만들었습니다(전체 120줄). 아래 코드의 출력은?", "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nvalve = hyd[\"밸브상태\"].copy()\nvalve.iloc[[2, 5, 9]] = None\nprint(valve.value_counts().sum(), valve.value_counts(dropna=False).sum())", "choices": ["120 120", "117 117", "120 117", "117 120"], "answer": 3, "explain": "value_counts() 는 기본(dropna=True)으로 빈 칸을 버리고 세서 합이 117 입니다. dropna=False 를 주면 빈 칸도 하나의 값으로 세서 120 이 됩니다. 둘 다 120 이라고 생각했다면 버려진 줄이 눈에 안 보이는 함정에 걸린 것입니다.", "source": "P-26 · 06 가이드 카드 3 · 함정 「value_counts 와 빈 칸」"}, {"no": 27, "unit": "06", "unitTitle": "그룹집계와 상관관계", "title": "pd.cut 의 칸 경계", "q": "pd.cut(온도, bins=[30, 40, 50, 60]) 의 첫 칸 (30, 40] 에 대해 옳은 것은?", "code": "", "choices": ["30 초과 40 이하라서, 딱 30 인 값은 어느 칸에도 안 들어가 NaN 이 된다", "30 이상 40 미만이라서, 딱 40 인 값은 다음 칸 (40, 50] 으로 간다", "30 이상 40 이하라서, 30 과 40 이 둘 다 이 칸에 들어간다", "30 초과 40 미만이라서, 30 과 40 은 둘 다 NaN 이 된다"], "answer": 0, "explain": "둥근 괄호는 그 끝을 빼고, 대괄호는 넣는다는 뜻입니다. (30, 40] 은 30 초과 40 이하라 40 은 이 칸에 들어가고, 딱 30 은 어느 칸에도 못 들어가 NaN 이 됩니다. 그래서 cut 뒤에는 칸 밖(NaN) 개수를 같이 셉니다.", "source": "P-27 · 06 가이드 카드 4"}, {"no": 28, "unit": "06", "unitTitle": "그룹집계와 상관관계", "title": "줄마다 그룹 평균 붙이기", "q": "120줄 각 줄 옆에 '자기 냉각기상태의 온도 평균'을 붙이려 합니다. 빈칸에 알맞은 것은?", "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nhyd[\"상태평균\"] = hyd.groupby(\"냉각기상태\")[\"온도\"].______\nprint(len(hyd[\"상태평균\"]))", "choices": ["mean()", "transform(\"mean\")", "agg(\"mean\")", "apply(\"mean\")"], "answer": 1, "explain": "transform(\"mean\") 은 원래 줄 수(120줄) 그대로, 각 줄에 자기 그룹의 평균을 돌려줍니다. mean(), agg(\"mean\"), apply(\"mean\") 은 모두 그룹마다 한 줄씩 3줄짜리 요약을 만듭니다. 요약표는 mean, 줄마다 비교는 transform 입니다.", "source": "P-28 · 06 가이드 카드 9"}, {"no": 29, "unit": "06", "unitTitle": "그룹집계와 상관관계", "title": "평균 표를 읽는 습관", "q": "냉각기상태 x 운전부하 칸마다 온도 평균을 pivot_table 로 냈습니다. 저하 x 고부하 칸은 3줄뿐입니다. 옳은 것은?", "code": "", "choices": ["margins=True 의 전체 줄끼리 비교하면 운전부하 효과를 바로 알 수 있다", "평균이 나온 칸이면 줄 수와 상관없이 같은 무게로 비교해도 된다", "줄 수(count) 표를 같이 보고, 줄이 적은 칸은 where 로 가려서 읽는다", "줄이 0개인 칸은 pivot_table 이 평균 0 으로 채워서 보여 준다"], "answer": 2, "explain": "3줄로 낸 평균은 우연일 수 있어서 줄 수 표를 같이 보고 적은 칸은 가립니다. 전체 줄(margins)끼리 비교하면 정상 40줄이 전부 고부하 칸에 몰린 영향이 섞여 부하 효과처럼 보입니다. 줄이 0개인 칸은 0 이 아니라 NaN 으로 나옵니다.", "source": "P-29 · 06 가이드 카드 8 · 함정 「세 줄짜리 칸」"}, {"no": 30, "unit": "06", "unitTitle": "그룹집계와 상관관계", "title": "쪼개 보니 뒤집힌 상관", "q": "온도-진동 상관계수는 120줄 전체로 +0.93 입니다. 아래 코드의 출력은? (그룹 순서: 고장, 저하, 정상)", "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nrs = [round(p[\"온도\"].corr(p[\"진동\"]), 2) for _, p in hyd.groupby(\"냉각기상태\")]\nprint(*rs)", "choices": ["0.7 -0.39 -0.55", "0.93 0.93 0.93", "0.7 0.39 0.55", "-0.7 0.39 0.55"], "answer": 0, "explain": "냉각기상태로 쪼개면 고장은 +0.7 이지만 저하와 정상은 음수로 뒤집힙니다. 그룹 평균이 사다리처럼 오른쪽 위로 놓여 전체 상관만 커 보였던 것입니다(심슨의 역설). 쪼개도 전체와 같을 거라 생각하면 '0.93 0.93 0.93' 을 고르게 됩니다. 상관을 쟀으면 범주 열로 쪼개서 한 번 더 잽니다.", "source": "P-30 · 06 가이드 카드 11 · 함정 「심슨의 역설」"}, {"no": 31, "unit": "07", "unitTitle": "결측치", "title": "표 전체 빈 칸 비율의 분모", "q": "공정 표(250행 22열, 빈 칸 475개)에서 '표 전체 칸 중 빈 칸 비율(%)' 을 구하려 합니다. 빈칸에 들어갈 코드는?", "code": "import pandas as pd\ndf = pd.read_csv(\"data/15_사출성형_공정.csv\", encoding=\"utf-8-sig\")\nprint(round(df.isna().sum().sum() / ____ * 100, 2))", "choices": ["len(df)", "df.shape[1]", "df.size", "df.count().sum()"], "answer": 2, "explain": "df.size 는 행 x 열 = 5500칸이라 475/5500 = 8.64% 가 나옵니다. len(df) 는 줄 수(250)라서 칸 수와 줄 수를 섞어 190% 가 됩니다. df.count().sum() 은 빈 칸 아닌 칸 수라 분모에서 빈 칸이 빠집니다.", "source": "P-31 · 07 가이드 카드 1·카드 7 · 함정 '분모 없이 비율 말하기'"}, {"no": 32, "unit": "07", "unitTitle": "결측치", "title": "== 로 찾은 빈 칸과 평균", "q": "아래 코드의 출력은?", "code": "import numpy as np\nimport pandas as pd\ns = pd.Series([10, None, 20])\nprint((s == np.nan).sum(), s.mean(), s.count())", "choices": ["0 15.0 2", "1 15.0 2", "1 10.0 3", "0 10.0 3"], "answer": 0, "explain": "NaN 은 자기 자신과도 같지 않아서 == np.nan 은 한 줄도 못 찾고 0 이 나옵니다. mean() 은 빈 칸을 건너뛰고 (10+20)/2 = 15.0, count() 는 빈 칸 아닌 개수 2 입니다. 10.0 은 3으로 나눴다고 착각했을 때의 답입니다.", "source": "P-32 · 07 가이드 카드 3·카드 4 · 함정 '== NaN 으로 찾기'"}, {"no": 33, "unit": "07", "unitTitle": "결측치", "title": "센티넬을 빈 칸으로 읽기", "q": "로그 표는 못 잰 값을 배럴온도 999, 사출압력 0, 스크루속도 -999 로 적었고, 불량여부의 0 은 '정상' 입니다. 옳은 것은?", "code": "", "choices": ["na_values=[999, 0, -999] 로 주면 세 열에만 정확히 적용된다", "읽은 뒤 isna().sum() 을 하면 999 도 빈 칸으로 세어진다", "사전의 열 이름을 틀리게 쓰면 KeyError 가 나서 바로 알 수 있다", "na_values={\"사출압력\": [0]} 처럼 열 이름 사전으로 줘야 불량여부의 0 이 살아남는다"], "answer": 3, "explain": "목록으로 주면 모든 열에 적용돼 불량여부의 정상(0) 13개까지 빈 칸이 됩니다. 그래서 열 이름 사전으로 줘야 합니다. 999 는 숫자라서 isna 가 못 보고, 사전의 열 이름 오타는 에러 없이 아무 일도 안 일어납니다.", "source": "P-33 · 07 가이드 카드 6 · 함정 'na_values=[0] 전역'"}, {"no": 34, "unit": "07", "unitTitle": "결측치", "title": "두 열의 빈 칸 위치 비교", "q": "최대사출압은 60칸, 전환압력은 68칸이 비어 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\ndf = pd.read_csv(\"data/15_사출성형_공정.csv\", encoding=\"utf-8-sig\")\na, b = df[\"최대사출압\"].isna(), df[\"전환압력\"].isna()\nprint((a & b).sum(), (a | b).sum(), (a ^ b).sum())", "choices": ["13 128 115", "13 115 102", "60 68 13", "0 128 128"], "answer": 1, "explain": "& 는 둘 다 빈 줄(13), | 는 하나라도 빈 줄로 60 + 68 - 13 = 115, ^ 는 한쪽만 빈 줄로 115 - 13 = 102 입니다. 128 은 겹치는 13줄을 두 번 센 값입니다. 개수만 보고 같은 줄이라고 단정하면 안 됩니다.", "source": "P-34 · 07 가이드 카드 8"}, {"no": 35, "unit": "07", "unitTitle": "결측치", "title": "그룹 중앙값으로 채우기", "q": "최대사출압 빈 칸(60개)을 사출기별 중앙값으로 채워 빈 칸을 0개로 만들려 합니다. 빈칸에 들어갈 것은?", "code": "import pandas as pd\ndf = pd.read_csv(\"data/15_사출성형_공정.csv\", encoding=\"utf-8-sig\")\nmed = df.groupby(\"사출기\")[\"최대사출압\"].____(\"median\")\nfilled = df[\"최대사출압\"].fillna(med)\nprint(filled.isna().sum())", "choices": ["transform", "agg", "aggregate", "apply"], "answer": 0, "explain": "transform 은 원래 줄 수(250줄)만큼 '그 줄 사출기의 중앙값' 을 돌려줘서 fillna 가 줄마다 맞는 값을 넣습니다. agg·aggregate·apply 는 사출기 3줄짜리를 돌려주는데, 인덱스가 사출기 이름이라 줄과 안 맞아 한 칸도 안 채워지고 60 이 그대로 나옵니다.", "source": "P-35 · 07 가이드 카드 11 · 카드 12"}, {"no": 36, "unit": "08", "unitTitle": "이상치와 중복데이터", "title": "IQR 경계와 분모", "q": "주조 표 사이클타임은 202줄이고 그중 14칸이 비어 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\ncycle = pd.read_csv(\"data/16_diecasting.csv\", encoding=\"utf-8-sig\")[\"사이클타임\"]\nq1, q3 = cycle.quantile(0.25), cycle.quantile(0.75)\nhi = q3 + 1.5 * (q3 - q1)\nfar = (cycle < q1 - 1.5 * (q3 - q1)) | (cycle > hi)\nprint(round(hi, 4), far.sum(), cycle.count())", "choices": ["58.6125 6 202", "58.6125 20 188", "58.6125 6 188", "35.925 6 188"], "answer": 2, "explain": "위 경계는 35.925 + 1.5 x 15.125 = 58.6125, 경계 밖은 6개입니다. 사분위수는 빈 칸을 빼고 188개로 계산되고, count() 도 188 입니다. 빈 칸은 <, > 비교가 전부 False 라서 far 에 안 잡히므로 20 이 아닙니다.", "source": "P-36 · 08 가이드 카드 2·카드 3·카드 4 · 함정 '분모가 202 인 줄 앎'"}, {"no": 37, "unit": "08", "unitTitle": "이상치와 중복데이터", "title": "clip 뒤 바뀐 칸 세기", "q": "경계 밖 값이 6개인 사이클타임(빈 칸 14개)을 clip 했습니다. 아래 코드의 출력은?", "code": "import pandas as pd\ncycle = pd.read_csv(\"data/16_diecasting.csv\", encoding=\"utf-8-sig\")[\"사이클타임\"]\nq1, q3 = cycle.quantile(0.25), cycle.quantile(0.75)\nsq = cycle.clip(lower=q1 - 1.5 * (q3 - q1), upper=q3 + 1.5 * (q3 - q1))\nprint((cycle != sq).sum(), ((cycle != sq) & cycle.notna()).sum())", "choices": ["6 6", "14 6", "20 14", "20 6"], "answer": 3, "explain": "NaN != NaN 은 True 라서 != 로만 세면 빈 칸 14개가 '바뀐 칸' 으로 같이 세져 20 이 나옵니다. & cycle.notna() 를 붙여야 진짜 바뀐 6칸만 남습니다. 6 6 은 NaN 의 성질을 놓쳤을 때 고르는 답입니다.", "source": "P-37 · 08 가이드 카드 10 · 함정 'clip 뒤 != 로 세기'"}, {"no": 38, "unit": "08", "unitTitle": "이상치와 중복데이터", "title": "교차표 읽기와 Z-score", "q": "사이클타임 IQR 분류와 상태(0=정상, 1=이상)의 교차표가 '경계 밖 1/5, 경계 안 170/12, 미측정 11/3' 입니다. 틀린 것은?", "code": "", "choices": ["경계 밖 6줄 중 1줄은 정상이라서, 경계 밖이 곧 불량은 아니다", "경계 안 182줄은 IQR 규칙을 통과했으니 정상이라고 불러도 된다", "|Z| > 3 규칙은 6170 하나만 잡는다. 6170 이 표준편차를 부풀렸기 때문이다", "미측정 14줄을 그냥 버리면 상태 1(이상) 기록 3줄도 같이 사라진다"], "answer": 1, "explain": "경계 안 182줄 중 12줄이 상태 1(이상)이라서 '정상' 이라고 부르면 안 됩니다. 경계는 멀리 있는 값을 찾을 뿐, 정상·이상은 라벨과 대조해야 압니다. 나머지 세 문장은 교차표와 Z-score 결과 그대로입니다.", "source": "P-38 · 08 가이드 카드 5·카드 7 · 함정 '경계 안 = 정상이라고 믿음'"}, {"no": 39, "unit": "08", "unitTitle": "이상치와 중복데이터", "title": "중복 줄과 subset", "q": "주조 표는 샷 8, 89 가 두 번씩 적혀 있고, 측정 5열이 전부 빈 줄이 14줄 있습니다. 아래 코드의 출력은?", "code": "import pandas as pd\ncast = pd.read_csv(\"data/16_diecasting.csv\", encoding=\"utf-8-sig\")\nMEAS = [\"실린더압력\", \"주조압력\", \"사이클타임\", \"비스킷두께\", \"형체력\"]\nprint(cast.duplicated().sum(), cast.duplicated(keep=False).sum(), cast.duplicated(subset=MEAS).sum())", "choices": ["2 4 18", "4 4 18", "2 4 5", "2 2 5"], "answer": 0, "explain": "duplicated() 는 두 번째부터 True 라 2, keep=False 는 짝까지 4 입니다. 측정 5열만 보면 18 인데, duplicated 는 빈 칸끼리를 같다고 봐서 다 빈 14줄 중 13줄이 중복으로 잡히기 때문입니다. 5 는 빈 칸끼리는 다르다고 착각했을 때의 답입니다.", "source": "P-39 · 08 가이드 카드 12 · 함정 'subset 을 좁게 잡음'"}, {"no": 40, "unit": "08", "unitTitle": "이상치와 중복데이터", "title": "한 열이라도 경계 밖인 줄", "q": "marks 는 주조 표 측정 5열마다 IQR 경계 밖이면 True 인 202줄 x 5열 표입니다(열별 6, 0, 6, 1, 0개). '한 열이라도 경계 밖인 줄 수(10)' 를 찍으려면 빈칸에 들어갈 것은?", "code": "import pandas as pd\ncast = pd.read_csv(\"data/16_diecasting.csv\", encoding=\"utf-8-sig\")\nmarks = pd.DataFrame(index=cast.index)\nfor col in [\"실린더압력\", \"주조압력\", \"사이클타임\", \"비스킷두께\", \"형체력\"]:\n    x = cast[col]; q1, q3 = x.quantile(0.25), x.quantile(0.75)\n    marks[col] = (x < q1 - 1.5 * (q3 - q1)) | (x > q3 + 1.5 * (q3 - q1))\nprint(marks.____.sum())", "choices": ["sum(axis=1)", "any(axis=0)", "any(axis=1)", "all(axis=1)"], "answer": 2, "explain": "any(axis=1) 은 줄마다 '한 칸이라도 True 인가' 를 봐서 10줄이 나옵니다. sum(axis=1) 을 더하면 같은 줄이 여러 열에서 걸린 것까지 세어 13 이 되고, any(axis=0) 은 열마다 봐서 3, all(axis=1) 은 다섯 열 모두 경계 밖인 줄이라 0 입니다.", "source": "P-40 · 08 가이드 카드 6"}, {"no": 41, "unit": "09", "unitTitle": "시각화", "title": "글자 축의 칸 순서", "q": "로트C(09:00 없음)를 먼저, 로트A(09:00 있음)를 나중에 그렸습니다. 출력은?", "code": "df = pd.read_csv(\"data/17_열처리.csv\", encoding=\"utf-8-sig\")\nlot_a = df[df[\"배치\"] == \"로트A\"]\nlot_c = df[df[\"배치\"] == \"로트C\"]\nplt.plot(lot_c[\"측정시각\"], lot_c[\"온도\"])\nplt.plot(lot_a[\"측정시각\"], lot_a[\"온도\"])\nplt.gcf().canvas.draw()\nprint(plt.gca().get_xticklabels()[0].get_text())", "choices": ["09:00", "09:10", "11:20", "오류가 난다 (TypeError)"], "answer": 1, "explain": "측정시각은 글자라서 가로축 칸이 크기 순이 아니라 먼저 나온 순서로 생깁니다. 로트C 를 먼저 그렸으니 첫 칸은 로트C 의 첫 시각 09:10 이고, 09:00 은 맨 끝 칸으로 밀립니다. 오류가 안 나서 더 위험한 함정입니다. 09:00 이 있는 로트A 를 먼저 그리면 고쳐집니다.", "source": "P-41 · 09 가이드 카드 5 · 함정 「글자 x축, 09:00 없는 배치를 먼저 그림」"}, {"no": 42, "unit": "09", "unitTitle": "시각화", "title": "평균 막대와 축 자르기", "q": "배치별 평균 온도(858.42 · 859.81 · 860.42)를 막대로 그릴 때, 옳은 것은?", "code": "", "choices": ["배치 사이의 변화를 보이려면 막대보다 선 그래프가 더 맞다", "plt.bar(temp_mean.values) 처럼 값만 넣어도 배치 이름이 붙는다", "온도는 0이 뜻없는 값이라 축을 잘라도 따로 밝힐 필요가 없다", "ylim(858, 861)로 자르면 로트C가 약 6배로 보이지만 실제 차이는 0.23%다"], "answer": 3, "explain": "축을 858부터 자르면 막대 높이가 0.42 대 2.42 가 되어 약 6배로 보이지만, 실제 차이는 0.23% 뿐입니다. 온도는 잘라도 되지만 자른 사실을 꼭 밝혀야 합니다. 배치 사이엔 중간값이 없어서 선이 아니라 막대가 맞고, plt.bar 는 항목과 값을 둘 다 줘야 합니다.", "source": "P-42 · 09 가이드 카드 8 · 함정 「막대 축을 몰래 자름 (ylim)」"}, {"no": 43, "unit": "09", "unitTitle": "시각화", "title": "열 하나만 plot 하면", "q": "로트C 는 표의 30번 줄부터 시작합니다. 출력은?", "code": "df = pd.read_csv(\"data/17_열처리.csv\", encoding=\"utf-8-sig\")\nlot_c = df[df[\"배치\"] == \"로트C\"]\nline, = plt.plot(lot_c[\"온도\"])\nprint([int(v) for v in line.get_xdata()[:3]])", "choices": ["[0, 1, 2]", "[1, 2, 3]", "[30, 31, 32]", "[858.6, 859.0, 859.4]"], "answer": 2, "explain": "판다스 열은 줄 번호(인덱스)를 데리고 다녀서, 하나만 plot 하면 그 번호가 x 가 됩니다. 그래서 0이 아니라 30부터 시작합니다. [0, 1, 2] 는 파이썬 목록을 넣었을 때의 이야기입니다. 0부터 그리려면 reset_index(drop=True) 나 tolist() 를 씁니다.", "source": "P-43 · 09 가이드 카드 3 · 함정 「판다스 열 하나만 plot」"}, {"no": 44, "unit": "09", "unitTitle": "시각화", "title": "두 칸 도화지의 왼쪽 칸", "q": "가로 1행 2열 도화지에서 왼쪽 칸에 히스토그램을 그리려 합니다. 빈칸에 들어갈 코드는?", "code": "plt.figure(figsize=(10, 4))\n________________\nplt.hist(df[\"온도\"], bins=10)\nplt.title(\"온도 분포\")", "choices": ["plt.subplot(1, 2, 1)", "plt.subplot(1, 2, 0)", "plt.subplot(2, 1, 1)", "plt.subplots(1, 2, 1)"], "answer": 0, "explain": "plt.subplot(행, 열, 칸번호) 이고 칸 번호는 책 읽는 순서로 1부터 셉니다. 0을 넣으면 ValueError 가 납니다. (2, 1, 1) 은 2행 1열의 위 칸이고, subplots(s 붙음)는 칸을 한 번에 받는 다른 명령입니다.", "source": "P-44 · 09 가이드 카드 11 · 함정 「subplot 칸 번호를 0부터」"}, {"no": 45, "unit": "09", "unitTitle": "시각화", "title": "평균으로 채운 뒤의 흔적", "q": "OP값의 빈 칸 6개를 버린 쪽과 평균으로 채운 쪽을 비교합니다. 출력은?", "code": "proc = pd.read_csv(\"data/17_열처리_공정.csv\", encoding=\"utf-8-sig\")\nbefore = proc[\"OP값\"].dropna()\nafter = proc[\"OP값\"].fillna(proc[\"OP값\"].mean())\nprint(round(before.mean(), 2), round(after.mean(), 2))\nprint(round(before.std(), 2), round(after.std(), 2))", "choices": ["74.96 74.96\n23.54 23.54", "74.96 75.20\n23.54 22.94", "74.96 74.96\n23.54 22.94", "74.96 74.96\n23.54 24.12"], "answer": 2, "explain": "평균으로 채우면 평균은 그대로지만, 같은 값 6개가 가운데에 쌓여 흩어짐(표준편차)이 23.54 에서 22.94 로 줄어듭니다. 히스토그램에서는 평균 자리 칸(70~80)만 25 에서 31 로 솟습니다. 숫자 「빈 칸 0개, 평균 그대로」 만으로는 이 흔적이 안 보여서 그림으로 확인합니다.", "source": "P-45 · 09 가이드 카드 11"}, {"no": 46, "unit": "10", "unitTitle": "시각화 리포트", "title": "bins 하나만 보고 결론", "q": "bins=8 히스토그램이 「산 하나」로 보여서 「정상적인 분포」라고 보고했습니다. 이 보고의 문제로 옳은 것은?", "code": "", "choices": ["bins=8 은 8도 간격이라 칸이 너무 좁아서 산이 쪼개져 보인다", "양 끝의 작은 무리(이상 12줄)가 옆 큰 칸에 섞여 안 보인다", "density=True 를 안 줬으니 막대 높이를 믿을 수 없다", "bins 를 늘리면 데이터가 바뀌므로 처음 그린 그림이 맞다"], "answer": 1, "explain": "칸을 넓게 잡으면 양 끝에 떨어져 있던 값이 옆 큰 칸에 섞여 숨습니다. bins=24 로 그리면 855.3 미만 9줄, 866 초과 3줄의 따로 선 무리가 보이고, 이게 이상 12줄 전부입니다. bins 는 폭이 아니라 칸의 개수이고, 칸 수를 바꿔도 데이터는 그대로입니다.", "source": "P-46 · 10 가이드 카드 3 · 함정 1 「bins 하나만 보고 결론」"}, {"no": 47, "unit": "10", "unitTitle": "시각화 리포트", "title": "수염 끝은 어디까지", "q": "제어출력의 위쪽 울타리와, 울타리 안 가장 큰 실제 값을 찍습니다. 출력은?", "code": "df = pd.read_csv(\"data/18_열처리.csv\", encoding=\"utf-8-sig\")\nctrl = df[\"제어출력\"]\nq1, q3 = ctrl.quantile(0.25), ctrl.quantile(0.75)\nhi = q3 + 1.5 * (q3 - q1)\nprint(round(hi, 2), ctrl[ctrl <= hi].max())", "choices": ["116.65 116.65", "90.4 100.0", "100.0 100.0", "116.65 100.0"], "answer": 3, "explain": "위쪽 울타리는 Q3 + 1.5 x IQR = 116.65 입니다. 그런데 제어출력은 % 라서 100을 넘는 값이 없으니, 울타리 안 가장 큰 실제 값은 100.0 입니다. 박스플롯의 위 수염은 울타리(116.65)가 아니라 이 실제 값(100.0)까지만 뻗습니다. 90.4 는 Q3, 네모의 윗변입니다.", "source": "P-47 · 10 가이드 카드 4"}, {"no": 48, "unit": "10", "unitTitle": "시각화 리포트", "title": "상관 표에서 사라진 열", "q": "18_열처리.csv 는 라인·판정(글자 열)을 포함해 7열입니다. 출력의 둘째 줄은?", "code": "df = pd.read_csv(\"data/18_열처리.csv\", encoding=\"utf-8-sig\")\nprint(df.shape)\ncm = df.corr(numeric_only=True)\nprint(cm.shape)", "choices": ["(5, 5)", "(7, 7)", "(6, 6)", "ValueError 가 나서 둘째 줄은 안 나온다"], "answer": 0, "explain": "numeric_only=True 는 글자 열인 라인·판정을 말없이 빼고 숫자 열 5개끼리만 잽니다. 그래서 (5, 5) 입니다. ValueError 는 numeric_only 없이 df.corr() 를 불렀을 때 납니다. 빠진 열을 「상관이 없다」 고 쓰면 안 되고, 범주 열은 박스플롯이나 교차표로 따로 봅니다.", "source": "P-48 · 10 가이드 카드 9 · 함정 3 「corr(numeric_only=True)」"}, {"no": 49, "unit": "10", "unitTitle": "시각화 리포트", "title": "섞으면 묻히는 관계", "q": "제어출력-건조출력 상관이 전체 0.088, 라인별로는 주간 0.034 · 야간 0.29 · 특근 -0.052 입니다. 틀린 것은?", "code": "", "choices": ["temp.corr(ctrl) 과 ctrl.corr(temp) 는 같은 값이 나온다", "subplots(1, 3, sharex=True, sharey=True) 면 세 칸이 같은 자를 쓴다", "전체가 0.088 이니 어느 라인에서도 두 값은 관계가 없다고 봐도 된다", "상관계수만으로는 둘 중 무엇이 원인인지 고를 수 없다"], "answer": 2, "explain": "섞어서 잰 0.088 은 야간만 떼어 잰 0.29 를 가립니다. 그래서 「어느 라인에서도 관계가 없다」 는 틀린 말입니다. 그룹마다 쪼개 다시 재야 묻힌 관계가 보입니다. 나머지 셋은 맞는 말입니다. 상관은 순서를 바꿔도 같고, 방향(원인)은 알려 주지 않습니다.", "source": "P-49 · 10 가이드 카드 5·10 · 함정 4 「상관을 원인으로 읽음」"}, {"no": 50, "unit": "10", "unitTitle": "시각화 리포트", "title": "칸에 제목 달기", "q": "2행 2열 리포트의 왼쪽 위 칸에 제목을 답니다. 빈칸에 들어갈 것은?", "code": "fig, axes = plt.subplots(2, 2, figsize=(11, 8))\naxes[0][0].hist(df[\"소입로온도\"], bins=17)\naxes[0][0].________(\"소입로온도 분포\")\nfig.tight_layout()", "choices": ["title", "set_title", "suptitle", "set_label"], "answer": 1, "explain": "칸(ax)에 그릴 때 그리는 명령(hist)은 이름이 그대로지만, 값을 정하는 명령에는 set_ 이 붙습니다. 그래서 set_title 입니다. ax.title(...) 은 TypeError: 'Text' object is not callable 이 납니다. suptitle 은 fig 에 쓰는 전체 제목입니다.", "source": "P-50 · 10 가이드 카드 11 · 함정 「칸에 ax.title(...)」"}, {"no": 51, "unit": "11", "unitTitle": "종합실습", "title": "중복을 지우면 빈 칸은", "q": "302줄 기록에서 완전히 같은 줄을 지웁니다. 출력은?", "code": "raw = pd.read_csv(\"data/19_열처리_공정.csv\", encoding=\"utf-8-sig\")\nheat = raw.drop_duplicates()\nprint(raw.isna().sum().sum(), raw.duplicated().sum(), heat.isna().sum().sum())", "choices": ["746 2 741", "746 2 746", "746 4 741", "746 4 742"], "answer": 0, "explain": "duplicated() 는 두 번째 등장한 줄만 True 라서 2입니다(첫 등장까지 세는 4는 keep=False 일 때). 지운 두 줄에 빈 칸이 5개 있었으니 746 이 741 로 줄어듭니다. 그래서 줄을 지우는 일(중복)을 먼저, 칸을 채우는 일은 나중에 합니다.", "source": "P-51 · 11 가이드 카드 2"}, {"no": 52, "unit": "11", "unitTitle": "종합실습", "title": "thresh 의 뜻", "q": "heat.dropna(thresh=20) 의 뜻으로 옳은 것은? (heat 는 22열)", "code": "", "choices": ["빈 칸이 20개 이하인 줄만 남긴다", "빈 칸이 20% 를 넘는 열을 버린다", "앞에서부터 20줄만 남기고 나머지를 버린다", "채워진 칸이 20개 이상인 줄만 남긴다"], "answer": 3, "explain": "thresh 는 「빈 칸 개수」 가 아니라 「채워진 칸 개수」 입니다. 22칸 중 20칸 이상 찬 줄만 남겨서 300줄 중 158줄이 남습니다. thresh=22 면 dropna() 와 같아 10줄만 남고, 이때 이상 비율이 6.7% 에서 20.0% 로 기울어집니다(선택 편향).", "source": "P-52 · 11 가이드 카드 3 · 함정 ① 「통째로 dropna()」"}, {"no": 53, "unit": "11", "unitTitle": "종합실습", "title": "채운 뒤 이상치를 재면", "q": "iqr_flags 는 IQR 울타리 밖이면 True 를 돌려주는 함수입니다. sensor_06 은 빈 칸이 120개입니다. 출력은?", "code": "raw = pd.read_csv(\"data/19_열처리_공정.csv\", encoding=\"utf-8-sig\")\nheat = raw.drop_duplicates().reset_index(drop=True)\nfilled = heat.copy()\nfilled[\"sensor_06\"] = filled[\"sensor_06\"].fillna(filled[\"sensor_06\"].median())\nprint(iqr_flags(heat[\"sensor_06\"]).sum(), iqr_flags(filled[\"sensor_06\"]).sum())", "choices": ["6 6", "80 6", "6 80", "80 80"], "answer": 2, "explain": "원본은 빈 칸(NaN)이 비교에서 늘 거짓이라 이상치로 안 뽑혀 6개입니다. 120칸을 같은 중앙값으로 채우면 가운데 절반이 좁아져(IQR 3.032 -> 0.835) 울타리도 좁아지고, 멀쩡한 값이 밖으로 밀려나 80개가 됩니다. 그래서 이상치는 채우기 전 원본으로 먼저 잽니다.", "source": "P-53 · 11 가이드 카드 5 · 함정 「채운 뒤 이상치 재기」"}, {"no": 54, "unit": "11", "unitTitle": "종합실습", "title": "정확도 94점의 함정", "q": "800줄 중 고장 48건인 데이터에서 「전부 정상」이라고만 답하는 규칙을 채점합니다. 출력은?", "code": "ai4i = pd.read_csv(\"data/19_ai4i_샘플.csv\", encoding=\"utf-8-sig\")\ntruth = ai4i[\"고장여부\"] == 1\npicked = pd.Series(False, index=ai4i.index)   # 전부 정상이라고 답함\nprint(round((picked == truth).mean() * 100, 1), (picked & truth).sum())", "choices": ["94.0 0", "6.0 48", "94.0 48", "100.0 0"], "answer": 0, "explain": "고장이 6% 뿐이라 전부 정상이라고만 해도 정확도(맞힌 비율)는 94.0% 입니다. 그런데 고장은 하나도 못 잡아 맞춤은 0건입니다. 6.0 은 고장 비율이고, 48 은 놓친 건수입니다. 그래서 불균형 데이터는 정확도 대신 맞춤·놓침·헛맞춤으로 채점합니다.", "source": "P-54 · 11 가이드 카드 10 · 함정 ④ 「라벨 불균형」"}, {"no": 55, "unit": "11", "unitTitle": "종합실습", "title": "구간별 이상 건수로 쓸 결론", "q": "정제한 300줄을 측정 순서로 75줄씩 네 구간에 나눴더니 이상건수가 1 · 4 · 8 · 7 건(전체 20건)이었습니다. 옳은 것은?", "code": "", "choices": ["시간이 지날수록 설비가 나빠지고 있다고 결론 내릴 수 있다", "후반부에 이상이 더 많았지만 20건뿐이라 경향으로 단정할 수 없다", "빈 칸 있는 줄을 dropna() 로 먼저 지워야 구간 비율이 정확하다", "pd.cut 의 왼쪽 끝을 0 으로 둬야 0번 줄이 첫 구간에 들어간다"], "answer": 1, "explain": "쓸 수 있는 문장은 「측정 후반부에 이상이 더 많았다(앞 75줄 1건, 뒤 150줄 15건)」 까지입니다. 전체 20건, 하루치 기록이라 「점점 나빠진다」 고 단정할 수 없습니다. dropna() 는 300줄을 10줄로 줄여 비율을 기울이고, pd.cut 은 「초과 ~ 이하」 라 0번 줄을 넣으려면 왼쪽 끝을 -1 로 둡니다.", "source": "P-55 · 11 가이드 카드 8·9 · 함정 ① 「통째로 dropna()」"}];
+const KEY = "da-quiz-v1", NUM = ["①","②","③","④"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let st = {a:{}, unit:"all", i:0, wrong:false};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.a) st = {...st, ...s}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const units = [...new Map(Q.map(q => [q.unit, q.unitTitle])).entries()];
+const isCode = s => /[()\[\]=.]|^\s*(df|np|pd|plt)\b/.test(s) && !/[가-힣]{4,}/.test(s);
+
+function list() {
+  let l = st.unit === "all" ? Q : Q.filter(q => q.unit === st.unit);
+  if (st.wrong) l = l.filter(q => st.a[q.no] !== undefined && st.a[q.no] !== q.answer);
+  return l;
+}
+function score(qs) {
+  let ok = 0, done = 0;
+  for (const q of qs) if (st.a[q.no] !== undefined) { done++; if (st.a[q.no] === q.answer) ok++; }
+  return {ok, done};
+}
+function renderTop() {
+  const {ok, done} = score(Q);
+  $("sOk").textContent = ok; $("sDone").textContent = done; $("sAll").textContent = Q.length;
+  $("sPct").textContent = done ? `정답률 ${Math.round(ok / done * 100)}%` : "";
+  $("bar").style.width = (done / Q.length * 100) + "%";
+  $("units").innerHTML = [["all", "전체"], ...units].map(([u, t]) => {
+    const qs = u === "all" ? Q : Q.filter(q => q.unit === u), s = score(qs);
+    return `<button data-u="${esc(u)}" aria-pressed="${st.unit === u}">${u === "all" ? "전체" : esc(u + " " + t)}<small>${s.ok}/${qs.length}</small></button>`;
+  }).join("");
+}
+function renderSheet() {
+  const cur = list()[st.i];
+  $("sheet").innerHTML = `<div class="hd"><span>번호</span>${NUM.map(n => `<span>${n}</span>`).join("")}</div>` +
+    units.map(([u, t]) => {
+      const qs = Q.filter(q => q.unit === u), s = score(qs);
+      return `<div class="blk"><div class="ut"><span>${esc(u + " " + t)}</span><span>${s.ok}/${qs.length}</span></div>` +
+        qs.map(q => {
+          const a = st.a[q.no];
+          return `<button class="row${cur && cur.no === q.no ? " cur" : ""}" data-no="${q.no}" aria-label="${q.no}번 문제로">` +
+            `<span class="n">${q.no}</span>` + [0,1,2,3].map(k =>
+              `<span class="o${a === k ? " f" : ""}${a !== undefined && k === q.answer && a !== k ? " a" : ""}">${k + 1}</span>`).join("") + `</button>`;
+        }).join("") + `</div>`;
+    }).join("");
+}
+function renderQ() {
+  const l = list();
+  if (st.i >= l.length) st.i = Math.max(0, l.length - 1);
+  const q = l[st.i];
+  $("prev").disabled = st.i <= 0; $("next").disabled = st.i >= l.length - 1;
+  if (!q) { $("q").innerHTML = `<p class="empty">${st.wrong ? "틀린 문제가 없어요. 잘했어요." : "문제가 없어요."}</p>`; return; }
+  const a = st.a[q.no], done = a !== undefined;
+  $("q").innerHTML = `<div class="meta"><span class="tag">${esc(q.unit + " " + q.unitTitle)}</span><span>${q.no}번 · 이 목록에서 ${st.i + 1}/${l.length}</span></div>
+    <h2>${esc(q.title)}</h2><p class="ask">${esc(q.q)}</p>
+    ${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ""}
+    <ul class="ch">${q.choices.map((c, k) => {
+      const cls = !done ? "" : k === q.answer ? "right" : k === a ? "wrong" : "";
+      const mark = !done ? "" : k === q.answer ? "정답" : k === a ? "내 답" : "";
+      return `<li><button data-k="${k}" class="${cls}${done && k === a ? " pick" : ""}" ${done ? "disabled" : ""}>
+        <span class="bub">${k + 1}</span><span class="t${isCode(c) ? " mono" : ""}">${esc(c)}</span>${mark ? `<span class="mark">${mark}</span>` : ""}</button></li>`;
+    }).join("")}</ul>
+    <div class="ex${done ? " on" : ""}">${done ? `<div class="res ${a === q.answer ? "o" : "x"}">${a === q.answer ? "맞았어요" : `틀렸어요 · 정답은 ${NUM[q.answer]}`}</div>
+      <p>${esc(q.explain)}</p><p class="src">출처: ${esc(q.source)}</p>` : ""}</div>`;
+}
+function render() { renderTop(); renderQ(); renderSheet(); save(); }
+function pick(k) {
+  const q = list()[st.i];
+  if (!q || st.a[q.no] !== undefined) return;
+  st.a[q.no] = k; render();
+}
+function go(d) { const n = st.i + d; if (n >= 0 && n < list().length) { st.i = n; render(); $("q").scrollIntoView({block: "nearest"}); } }
+function jump(no) {
+  st.wrong = false; $("onlyWrong").setAttribute("aria-pressed", "false");
+  const q = Q.find(x => x.no === no); if (st.unit !== "all" && q.unit !== st.unit) st.unit = "all";
+  st.i = list().findIndex(x => x.no === no); render();
+  if (matchMedia("(max-width:899px)").matches) $("q").scrollIntoView({block: "start"});
+}
+let onYes = null;
+function ask(msg, fn) { $("dlgT").textContent = msg; onYes = fn; $("dlg").classList.add("on"); $("dlgYes").focus(); }
+const closeDlg = () => { $("dlg").classList.remove("on"); onYes = null; };
+
+$("q").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) pick(+b.dataset.k); });
+$("units").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) { st.unit = b.dataset.u; st.i = 0; render(); } });
+$("sheet").addEventListener("click", e => { const b = e.target.closest("[data-no]"); if (b) jump(+b.dataset.no); });
+$("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
+$("onlyWrong").onclick = () => { st.wrong = !st.wrong; st.i = 0; $("onlyWrong").setAttribute("aria-pressed", st.wrong); render(); };
+$("reset").onclick = () => {
+  const u = st.unit === "all" ? null : st.unit;
+  ask(u ? `${u}단원 답을 지우고 다시 풀까요?` : "55문제 답을 모두 지우고 다시 풀까요?", () => {
+    for (const q of Q) if (!u || q.unit === u) delete st.a[q.no];
+    st.i = 0; st.wrong = false; $("onlyWrong").setAttribute("aria-pressed", "false"); render();
+  });
+};
+$("dlgNo").onclick = closeDlg;
+$("dlgYes").onclick = () => { const f = onYes; closeDlg(); if (f) f(); };
+document.addEventListener("keydown", e => {
+  if ($("dlg").classList.contains("on")) { if (e.key === "Escape") closeDlg(); return; }
+  if (e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-4]$/.test(e.key)) pick(+e.key - 1);
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+});
+$("onlyWrong").setAttribute("aria-pressed", st.wrong);
+if (matchMedia("(max-width:899px)").matches) $("sheetBox").open = false;
+render();
+}
+</script>
+</body>
+</html>
