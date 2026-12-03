@@ -5,6 +5,8 @@
 ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c?style=flat-square)
 
+> **퀴즈 바로 풀기: https://guhyunjin.github.io/data-analysis-4/**
+
 K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드와 파이썬 문제 풀이를 모아둔 저장소입니다.
 파이썬 기초 파트는 [KNA_smart_maintenance_4th](https://github.com/GuHyunJin/KNA_smart_maintenance_4th)에 있습니다.
 
