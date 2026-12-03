@@ -8,8 +8,8 @@
 #    P-41 ~ P-55   09 시각화 · 10 시각화 리포트 · 11 종합실습
 #
 #  푸는 법)
-#   0. 각 TODO 밑에 「# ↓ 정답」 줄과 정답 코드를 넣어 두었습니다. 고치기 문제는
-#      「# 고치기 전:」 줄 밑에 고친 줄이 있습니다. 혼자 풀어 보려면 정답 줄을 지우세요.
+#   0. 각 TODO 바로 밑 줄이 정답 코드입니다. 고치기 문제는 「# 고치기 전:」 줄 밑에
+#      고친 줄이 있습니다. 혼자 풀어 보려면 TODO 밑의 정답 줄을 지우세요.
 #   1. TODO 아래에 코드를 쓰고 저장한 뒤 돌립니다. 어느 폴더에서 돌려도 됩니다.
 #        python 실습/데이터분석_점검문제/점검_문제.py
 #   2. 「이렇게 나오면 맞습니다」 칸과 글자 하나까지 같으면 맞습니다.
@@ -54,7 +54,6 @@ first = open(path, encoding="utf-8").readline().strip()
 print(repr(first[:5]))
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 first2 = open(path, encoding="utf-8-sig").readline().strip()
 print(repr(first2[:4]))
 
@@ -87,7 +86,6 @@ print(repr(first2[:4]))
 temps = [36.5, 37.2, 36.8, 38.1, 36.9]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(round(sum(temps) / len(temps), 2))
 print(round(max(temps) - min(temps), 1))
 
@@ -121,7 +119,6 @@ lots = ["로트A", "로트B", "로트A", "로트C", "로트A"]
 kinds = {}
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 for lot in lots:
     kinds[lot] = kinds.get(lot, 0) + 1
 print(kinds)
@@ -157,7 +154,6 @@ zero = [0.0 if h == "" else float(h) for h in heights]
 print("0 채우기:", sum(zero) / len(zero))
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 ok = [float(h) for h in heights if h != ""]
 print("빈 칸 빼기:", sum(ok) / len(ok))
 
@@ -190,7 +186,6 @@ spread = sum(abs(t - avg) for t in temps) / len(temps)
 print("평균", round(avg, 2), "/ 흔들림", round(spread, 2))
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print([t for t in temps if abs(t - avg) > 2 * spread])
 
 
@@ -222,7 +217,6 @@ prices = [1000, 1500, 2000]
 print(prices * 2)
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 arr = np.array(prices)
 print(arr * 2)
 
@@ -253,7 +247,6 @@ print(arr * 2)
 #
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(np.arange(0, 10, 2))
 print(np.linspace(0, 1, 5))
 
@@ -285,7 +278,6 @@ raw = np.array([1.7, 2.3, 3.9])
 print("astype(int):", raw.astype(int))
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("반올림:", np.round(raw).astype(int))
 
 
@@ -317,7 +309,6 @@ cur = np.array([15, 18, 62, 17, 64])
 print(cur > 50)
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(cur[cur > 50])
 print((cur > 50).sum())
 
@@ -353,7 +344,6 @@ scores = np.array([[80, 90],
 print(scores.shape)
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(scores.mean(axis=0))
 print(scores.mean(axis=1))
 
@@ -386,7 +376,6 @@ print(scores.mean(axis=1))
 path = "data/11_hydraulic_cooler.csv"
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 cool = np.genfromtxt(path, delimiter=",", skip_header=1, encoding="utf-8-sig")
 print(cool.shape)
 
@@ -416,7 +405,6 @@ vib = np.array([0.52, np.nan, 0.55, np.nan, 0.51])
 print("== 로 세기:", (vib == np.nan).sum())
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("isnan 으로 세기:", np.isnan(vib).sum())
 
 
@@ -446,7 +434,6 @@ vib = np.array([2.0, np.nan, 4.0, np.nan, 6.0])
 print("그냥 mean:", vib.mean())
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("nanmean:", np.nanmean(vib))
 
 
@@ -479,7 +466,6 @@ print("nanmean:", np.nanmean(vib))
 ct = np.array([20, 21, 20, 22, 21, 20, 21, 22, 20, 60])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 z = (ct - ct.mean()) / ct.std()
 print(np.round(z, 2))
 print(ct[np.abs(z) > 2])
@@ -513,7 +499,6 @@ print(ct[np.abs(z) > 2])
 oil = np.array([36.4, 38.9, 57.8, 57.8, 57.9])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 gap = np.diff(oil)
 print(gap)
 print(gap.argmax())
@@ -544,7 +529,6 @@ print(gap.argmax())
 #
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 df = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig")
 print(df.shape)
 
@@ -579,7 +563,6 @@ snack = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(snack["개수"].tolist())
 print(snack["개수"].sum())
 
@@ -609,7 +592,6 @@ print(snack["개수"].sum())
 state = pd.Series(["가동", "정지", "정지", "가동", "정지"])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(state.value_counts().to_dict())
 
 
@@ -642,7 +624,6 @@ temp = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(temp.isna().sum().to_dict())
 
 
@@ -701,7 +682,6 @@ print(back.shape, list(back.columns))
 kids = pd.DataFrame({"이름": ["하나", "두리", "세찬"], "키": [130, 128, 141]})
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(kids.loc[1, "키"])
 
 
@@ -729,7 +709,6 @@ print(kids.loc[1, "키"])
 kids = pd.DataFrame({"이름": ["하나", "두리", "세찬"], "키": [130, 128, 141]})
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(kids.iloc[-1]["이름"])
 
 
@@ -759,7 +738,6 @@ print(kids.iloc[-1]["이름"])
 kids = pd.DataFrame({"이름": ["하나", "두리", "세찬", "네모"], "키": [130, 128, 141, 135]})
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 tall = kids[kids["키"] > 132]
 print(tall["이름"].tolist())
 
@@ -789,7 +767,6 @@ print(tall["이름"].tolist())
 kids = pd.DataFrame({"이름": ["하나", "두리", "세찬", "네모"], "키": [130, 128, 141, 135]})
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 ranked = kids.sort_values("키", ascending=False)
 print(ranked["이름"].tolist())
 
@@ -821,7 +798,6 @@ log = pd.DataFrame({"번호": [1, 2, 1, 3], "간식": ["초콜릿", "젤리", "�
 roster = pd.DataFrame({"번호": [1, 2, 3], "모둠": ["해님", "달님", "별님"]})
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 joined = pd.merge(log, roster, on="번호", how="left")
 print(joined["모둠"].tolist())
 
@@ -850,7 +826,6 @@ print(joined["모둠"].tolist())
 cooler = pd.Series(["정상", "정상", "고장", "정상"])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(cooler.value_counts(normalize=True).to_dict())
 
 
@@ -881,7 +856,6 @@ kids = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(kids.groupby("학년")["키"].mean().to_dict())
 
 
@@ -943,7 +917,6 @@ kids = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(pd.crosstab(kids["학년"], kids["간식"]))
 
 
@@ -975,7 +948,6 @@ height = pd.Series([120, 130, 140, 150])
 weight = pd.Series([25, 30, 34, 41])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(round(height.corr(weight), 2))
 
 
@@ -1007,7 +979,6 @@ df = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(df.isna().sum())
 
 
@@ -1042,7 +1013,6 @@ print(df.isna().sum())
 s = pd.Series([10, None, 20])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("평균:", s.mean())
 print("평균을 낸 개수:", s.count())
 
@@ -1134,7 +1104,6 @@ print("배럴온도 평균:", round(log["배럴온도"].mean(), 2), "->", round(
 s = pd.Series([130, None, 128, 132])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(s.fillna(s.median()).tolist())
 
 
@@ -1165,7 +1134,6 @@ print(s.fillna(s.median()).tolist())
 s = pd.Series([18, 19, 20, 21, 22, 95])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("Q1:", s.quantile(0.25))
 print("중앙값:", s.quantile(0.5))
 print("Q3:", s.quantile(0.75))
@@ -1201,7 +1169,6 @@ print("Q3:", s.quantile(0.75))
 q1, q3 = 19.25, 21.75
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 iqr = q3 - q1
 print("위 경계:", q3 + 1.5 * iqr)
 
@@ -1235,7 +1202,6 @@ s = pd.Series([18, 19, 20, 21, 22, 95])
 lo, hi = 15.5, 25.5
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 far = (s < lo) | (s > hi)
 print(s[far].tolist())
 
@@ -1265,7 +1231,6 @@ s = pd.Series([18, 19, 20, 21, 22, 95])
 hi = 25.5
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print(s.clip(upper=hi).tolist())
 
 
@@ -1300,7 +1265,6 @@ df = pd.DataFrame({
 })
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 print("중복 줄:", df.duplicated().sum())
 print("지운 뒤:", df.drop_duplicates().shape)
 
@@ -1331,7 +1295,6 @@ x = [1, 2, 3, 4, 5]
 temp = [855, 857, 860, 862, 865]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 plt.plot(x, temp)
 
@@ -1376,7 +1339,6 @@ team2 = [12, 18, 22]
 plt.plot(day, team1, label="1모둠")
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 plt.plot(day, team2, label="2모둠")
 plt.legend()
@@ -1418,7 +1380,6 @@ classes = ["1반", "2반", "3반"]
 snacks = [12, 7, 9]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 plt.bar(classes, snacks)
 
@@ -1461,7 +1422,6 @@ plt.close("all")
 heights = [141, 143, 146, 147, 148, 149, 151, 152, 154, 158]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 plt.hist(heights, bins=4)
 
@@ -1506,7 +1466,6 @@ height = [140, 145, 150, 155, 160]
 record = [9.8, 9.5, 9.1, 8.8, 8.4]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 plt.scatter(height, record)
 plt.axhline(y=9.0, color="red", linestyle="--")
@@ -1549,7 +1508,6 @@ plt.show()
 data = [1, 2, 2, 3, 3, 3]
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 counts, edges = np.histogram(data, bins=3)
 print(counts.tolist())
@@ -1582,7 +1540,6 @@ plt.close("all")
 scores = pd.Series([60, 65, 70, 72, 75, 78, 80, 20])
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 print("중앙값:", scores.median())
 plt.boxplot([scores.values])
@@ -1626,7 +1583,6 @@ df = pd.DataFrame({
 print("개수:", df.groupby("반")["안경"].sum().to_dict())
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 print("비율:", (df.groupby("반")["안경"].mean() * 100).to_dict())
 
@@ -1664,7 +1620,6 @@ df = pd.DataFrame({
 # print(df.corr())   <- 앞의 # 를 지우고 돌려 보세요. ValueError 가 납니다. 다시 # 를 붙이세요.
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 print(df.corr(numeric_only=True))
 
@@ -1700,7 +1655,6 @@ axes[0].bar(["주간", "야간"], [7, 3])
 axes[1].hist([1, 2, 2, 3, 3, 3], bins=3)
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 axes[0].set_title("라인별 이상 건수")
 axes[1].set_title("값 분포")
@@ -1741,7 +1695,6 @@ plt.show()
 raw = pd.read_csv("data/19_열처리_공정.csv", encoding="utf-8-sig")
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 print("크기:", raw.shape)
 print("빈 칸:", raw.isna().sum().sum())
@@ -1776,7 +1729,6 @@ df = pd.DataFrame({
 print("지우기 전:", len(df))
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 print("지운 뒤:", len(df.drop_duplicates()))
 
@@ -1809,7 +1761,6 @@ temps = pd.Series([36.5, None, 36.8, 37.0, None])
 print("빈 칸:", temps.isna().sum())
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 filled = temps.fillna(temps.median())
 print(filled.tolist())
@@ -1846,7 +1797,6 @@ df = pd.DataFrame({
 # picked = df["마모"] > 200 & df["토크"] > 45   <- 앞의 # 를 지우고 돌려 보세요. TypeError 가 납니다.
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 picked = (df["마모"] > 200) & (df["토크"] > 45)
 print(picked.tolist())
@@ -1889,7 +1839,6 @@ print("중복 지운 뒤:", len(clean), "줄")
 counts = pd.Series(dtype=int)   # 아래 TODO 에서 바꿉니다
 
 # TODO: 여기에 코드를 쓰세요
-# ↓ 정답 (점검_정답.py 에서 가져옴)
 
 counts = clean.groupby("구간")["판정"].sum()
 
