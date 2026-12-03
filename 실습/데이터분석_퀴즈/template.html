@@ -55,6 +55,7 @@ pre{background:var(--code);border-radius:10px;padding:14px 16px;overflow-x:auto;
 .ch .mark{margin-left:auto;flex:none;font-size:13px;font-weight:700;padding-top:4px}
 .right .mark{color:var(--ok)}.wrong .mark{color:var(--red)}
 .hintb{margin-top:14px;border:1.5px dashed var(--line);background:none;border-radius:10px;padding:8px 14px;min-height:44px;color:var(--mute)}
+.retry{color:var(--ink);border-style:solid;border-color:var(--ink)}
 .hint{margin:12px 0 0;padding:10px 14px;background:var(--red2);border-radius:10px;white-space:pre-wrap}
 .ex{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px;display:none}
 .ex.on{display:block}
@@ -195,7 +196,7 @@ function renderQ() {
     }).join("")}</ul>
     ${!done && q.hint ? (hintOn[q.no] ? `<p class="hint">힌트: ${esc(q.hint)}</p>` : `<button class="hintb" data-hint="${q.no}">힌트 보기</button>`) : ""}
     <div class="ex${done ? " on" : ""}">${done ? `<div class="res ${a === q.answer ? "o" : "x"}">${a === q.answer ? "맞았어요" : `틀렸어요 · 정답은 ${NUM[q.answer]}`}</div>
-      <p>${esc(q.explain)}</p><p class="src">출처: ${esc(q.source)}</p>` : ""}</div>`;
+      <p>${esc(q.explain)}</p><p class="src">출처: ${esc(q.source)}</p><button class="hintb retry" data-retry="${q.no}">이 문제 다시 풀어보기</button>` : ""}</div>`;
 }
 function render() { renderTop(); renderQ(); renderSheet(); save(); }
 function pick(k) {
@@ -216,6 +217,7 @@ function ask(msg, fn) { $("dlgT").textContent = msg; onYes = fn; $("dlg").classL
 const closeDlg = () => { $("dlg").classList.remove("on"); onYes = null; };
 
 $("q").addEventListener("click", e => {
+  const r = e.target.closest("[data-retry]"); if (r) { delete st.a[r.dataset.retry]; delete hintOn[r.dataset.retry]; render(); return; }
   const h = e.target.closest("[data-hint]"); if (h) { hintOn[h.dataset.hint] = true; renderQ(); return; }
   const b = e.target.closest("[data-k]"); if (b) pick(+b.dataset.k);
 });
