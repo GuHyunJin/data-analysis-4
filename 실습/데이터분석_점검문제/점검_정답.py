@@ -1,5 +1,5 @@
 # =====================================================================
-#  데이터분석 점검 44문제 -- 정답
+#  데이터분석 점검 55문제 -- 정답
 # =====================================================================
 #  문제마다 「# [P-N]」 머리줄 아래가 그 문제의 정답입니다.
 #  변수 이름은 한 예입니다. 출력이 칸과 같으면 이름은 달라도 됩니다.
@@ -15,7 +15,7 @@ os.makedirs("outputs/점검문제", exist_ok=True)
 plt.rcParams["font.family"] = "Malgun Gothic"  # 맥은 "AppleGothic"
 plt.rcParams["axes.unicode_minus"] = False
 
-# [P-1] (1/44) 첫 칸 이름표에 붙은 숨은 글자
+# [P-1] (1/55) 첫 칸 이름표에 붙은 숨은 글자
 import csv
 path = "data/17_열처리.csv"
 with open(path, encoding="utf-8") as f:
@@ -32,7 +32,7 @@ print("열", len(header), "개 / 줄", len(rows), "개")
 print()
 
 
-# [P-2] (2/44) 곱셈 하나로 빠진 줄 찾기
+# [P-2] (2/55) 곱셈 하나로 빠진 줄 찾기
 import csv
 with open("data/17_열처리.csv", encoding="utf-8-sig") as f:
     r = csv.reader(f)
@@ -49,7 +49,7 @@ print("로트C 에 없는 시각:", sorted(times - times_c))
 print()
 
 
-# [P-3] (3/44) 평균은 비슷한데 흔들림은 두 배
+# [P-3] (3/55) 평균은 비슷한데 흔들림은 두 배
 import csv
 with open("data/17_열처리.csv", encoding="utf-8-sig") as f:
     r = csv.reader(f)
@@ -73,7 +73,7 @@ print("검산:", total, "/", len(rows))
 print()
 
 
-# [P-4] (4/44) 함정 확인 - 빈 칸을 0 으로 채우면
+# [P-4] (4/55) 함정 확인 - 빈 칸을 0 으로 채우면
 import csv
 with open("data/17_열처리_공정.csv", encoding="utf-8-sig") as f:
     r = csv.reader(f)
@@ -89,7 +89,25 @@ print("이유: 0 을 더해도 합은 그대로인데 나누는 개수만 늘어
 print()
 
 
-# [P-5] (5/44) 리스트는 이어 붙이고, 배열은 계산한다
+# [P-5] (5/55) 평균에서 너무 먼 줄 찾기
+import csv
+with open("data/17_열처리.csv", encoding="utf-8-sig") as f:
+    r = csv.reader(f)
+    next(r)
+    rows = list(r)
+temps = [float(row[2]) for row in rows]
+avg = sum(temps) / len(temps)
+spread = sum(abs(t - avg) for t in temps) / len(temps)
+print("평균", round(avg, 2), "/ 흔들림", round(spread, 2))
+for k in (2, 3):
+    far = [row for row in rows if abs(float(row[2]) - avg) > k * spread]
+    print(k, "배 초과:", len(far), "건")
+    for row in far:
+        print("   ", row[1], row[0], row[2], row[5])
+print()
+
+
+# [P-6] (6/55) 리스트는 이어 붙이고, 배열은 계산한다
 temps = [30, 30, 31, 29]
 arr = np.array(temps)
 print(temps * 2)
@@ -102,7 +120,7 @@ print(b, len(b), b.dtype)
 print()
 
 
-# [P-6] (6/44) 함정 확인 - 정수로 만들었더니 값이 깎였다
+# [P-7] (7/55) 함정 확인 - 정수로 만들었더니 값이 깎였다
 raw = np.array([1.7, -1.7, 2.3, 3.9, 2.5])
 ints = np.array([0, 0, 0, 0, 0])
 for i in range(5):
@@ -118,7 +136,22 @@ print("이유: 정수 배열에 넣거나 astype(int) 하면 소수점 아래를
 print()
 
 
-# [P-7] (7/44) 전류가 튄 줄 고르기
+# [P-8] (8/55) 접었다 폈다 - 모양 바꾸기
+seq = np.arange(12)
+box = seq.reshape(3, 4)
+print(box)
+print(box.shape, box.ndim, box.size, box.dtype)
+print(seq.reshape(-1, 2).shape)
+print(box.flatten())
+print("원본 그대로:", seq.shape)
+try:
+    seq.reshape(5, 3)
+except ValueError as e:
+    print("ValueError:", e)
+print()
+
+
+# [P-9] (9/55) 전류가 튄 줄 고르기
 mct = np.loadtxt("data/10_mct_tool.csv", delimiter=",", skiprows=1,
                  usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig")
 print(mct.shape)
@@ -132,7 +165,7 @@ print("토크 100 초과 줄의 회전수:", rpm[tq > 100], "/ 전류:", cur[tq 
 print()
 
 
-# [P-8] (8/44) 평균 하나로 보고하면 안 되는 이유
+# [P-10] (10/55) 평균 하나로 보고하면 안 되는 이유
 mct = np.loadtxt("data/10_mct_tool.csv", delimiter=",", skiprows=1,
                  usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig")
 tq = mct[:, 4]
@@ -145,7 +178,7 @@ print("검산:", round(mct[:, 0].sum() / len(mct), 2))
 print()
 
 
-# [P-9] (9/44) 빈 칸 있는 파일 읽고 표 합치기
+# [P-11] (11/55) 빈 칸 있는 파일 읽고 표 합치기
 path = "data/11_hydraulic_cooler.csv"
 cool = np.genfromtxt(path, delimiter=",", skip_header=1, encoding="utf-8-sig")
 print(cool.shape)
@@ -159,7 +192,7 @@ print("빈 칸 시점:", cool[np.isnan(vib), 0].astype(int))
 print()
 
 
-# [P-10] (10/44) 함정 확인 - nan 은 == 로 못 찾는다
+# [P-12] (12/55) 함정 확인 - nan 은 == 로 못 찾는다
 cool = np.genfromtxt("data/11_hydraulic_cooler.csv", delimiter=",",
                      skip_header=1, encoding="utf-8-sig")
 vib = cool[:, 2]
@@ -174,7 +207,7 @@ print("이유: nan 은 자기 자신과도 같지 않아서 == 로 비교하면 
 print()
 
 
-# [P-11] (11/44) 3시그마가 놓친 값을 IQR 로 잡기
+# [P-13] (13/55) 3시그마가 놓친 값을 IQR 로 잡기
 ct = np.loadtxt("data/11_diecasting_series.csv", delimiter=",",
                 skiprows=1, usecols=1, encoding="utf-8-sig")
 tick = np.arange(1, 51)
@@ -189,7 +222,24 @@ print("IQR 바깥:", tick[(ct < low) | (ct > high)])
 print()
 
 
-# [P-12] (12/44) 심판 셋의 깃발 모으기
+# [P-14] (14/55) 이동평균은 흐름, 차분은 순간
+cool = np.genfromtxt("data/11_hydraulic_cooler.csv", delimiter=",",
+                     skip_header=1, encoding="utf-8-sig")
+cycle = cool[:, 0]
+oil = cool[:, 1]
+ma = np.convolve(oil, np.ones(5) / 5, mode="valid")
+print("개수:", oil.size, "->", ma.size)
+print("최댓값: %.1f -> %.2f" % (oil.max(), ma.max()))
+gap = np.diff(oil)
+print("차분", gap.size, "개 / 가장 크게 오름 %.1f" % gap.max(), "/ 시점", int(cycle[gap.argmax()]), "->", int(cycle[gap.argmax() + 1]))
+z_raw = np.abs(oil - oil.mean()) / oil.std()
+z_ma = np.abs(ma - ma.mean()) / ma.std()
+print("3시그마 원본:", (z_raw > 3).sum(), "개 / 이동평균:", (z_ma > 3).sum(), "개")
+print("진동 차분의 nan:", np.isnan(np.diff(cool[:, 2])).sum())
+print()
+
+
+# [P-15] (15/55) 심판 셋의 깃발 모으기
 cool = np.genfromtxt("data/11_hydraulic_cooler.csv", delimiter=",",
                      skip_header=1, encoding="utf-8-sig")
 cycle = cool[:, 0]
@@ -204,7 +254,7 @@ print("셋 다:", cycle[hits.all(axis=1)].astype(int))
 print("정답 칸:", cycle[status == 1].astype(int))
 print()
 
-# [P-13] (13/44) 표를 열자마자 뼈대 보기
+# [P-16] (16/55) 표를 열자마자 뼈대 보기
 df = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig")
 print("크기:", df.shape)
 print("열 이름:", list(df.columns))
@@ -216,7 +266,22 @@ print("describe 칸 수:", desc.shape[1], "/ 빠진 칸:", [c for c in df.column
 print()
 
 
-# [P-14] (14/44) 오류 없이 한 칸이 된 표
+# [P-17] (17/55) 대괄호 한 겹·두 겹과 읽을 때 고르기
+df = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig")
+oil = df["오일온도"]
+oil1 = df[["오일온도"]]
+print("한 겹:", type(oil).__name__, oil.shape, "/ 두 겹:", type(oil1).__name__, oil1.shape)
+raw = pd.read_csv("data/12_metro_small.csv", encoding="utf-8-sig", header=None)
+print("header=None:", raw.shape, "/ 0번 줄 첫 칸:", raw.iloc[0, 0])
+bytime = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig", index_col="측정시각")
+print("index_col:", bytime.shape, "/ 첫 이름표:", bytime.index[0])
+part = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig",
+                   usecols=["측정시각", "오일온도"], nrows=3)
+print("usecols + nrows:", part.shape, list(part.columns))
+print()
+
+
+# [P-18] (18/55) 오류 없이 한 칸이 된 표
 semi = pd.read_csv("data/12_metro_compressor_semicolon.csv", encoding="utf-8-sig")
 print("그냥 읽기:", semi.shape)
 # print(semi["압축압력"].mean())   <- 돌리면 KeyError 로 멈춰서 # 로 막아 두었습니다
@@ -229,7 +294,7 @@ print("쉼표 파일과 같은가:", semi7.equals(comma))
 print()
 
 
-# [P-15] (15/44) 평균이 가운데 값의 51배
+# [P-19] (19/55) 평균이 가운데 값의 51배
 df = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig")
 amp = df["모터전류"]
 print(f"전체 {len(amp)}개 평균 {amp.mean():.4f}A / 중앙값 {amp.median():.2f}A / 배수 {amp.mean() / amp.median():.1f}")
@@ -239,21 +304,21 @@ for state in ["가동", "정지"]:
 print()
 
 
-# [P-16] (16/44) 날짜로 읽고, 번호표 없이 저장하기
+# [P-20] (20/55) 날짜로 읽고, 번호표 없이 저장하기
 timed = pd.read_csv("data/12_metro_compressor.csv", encoding="utf-8-sig", parse_dates=["측정시각"])
 print("측정시각 자료형:", timed["측정시각"].dtype)
 print("기록 기간:", timed["측정시각"].max() - timed["측정시각"].min())
 small = pd.read_csv("data/12_metro_small.csv", encoding="utf-8-sig")
-small.to_csv("outputs/점검문제/P-16_그냥.csv", encoding="utf-8-sig")
-small.to_csv("outputs/점검문제/P-16.csv", encoding="utf-8-sig", index=False)
-back1 = pd.read_csv("outputs/점검문제/P-16_그냥.csv", encoding="utf-8-sig")
-back2 = pd.read_csv("outputs/점검문제/P-16.csv", encoding="utf-8-sig")
+small.to_csv("outputs/점검문제/P-20_그냥.csv", encoding="utf-8-sig")
+small.to_csv("outputs/점검문제/P-20.csv", encoding="utf-8-sig", index=False)
+back1 = pd.read_csv("outputs/점검문제/P-20_그냥.csv", encoding="utf-8-sig")
+back2 = pd.read_csv("outputs/점검문제/P-20.csv", encoding="utf-8-sig")
 print("그냥 저장:", back1.shape, "첫 열", list(back1.columns)[0], "/ 원본과 같은가", back1.equals(small))
 print("index=False:", back2.shape, "첫 열", list(back2.columns)[0], "/ 원본과 같은가", back2.equals(small))
 print()
 
 
-# [P-17] (17/44) 이름표로 고르기, 자리로 고르기
+# [P-21] (21/55) 이름표로 고르기, 자리로 고르기
 small = pd.read_csv("data/13_diecasting_small.csv", encoding="utf-8-sig")
 print("loc[0:5] 줄 수:", len(small.loc[0:5]))
 print("iloc[0:5] 줄 수:", len(small.iloc[0:5]))
@@ -263,7 +328,7 @@ print("loc[10:14] 와 같은 샷:", small.iloc[10:15]["샷"].tolist())
 print()
 
 
-# [P-18] (18/44) 조건 두 개와 빈 칸
+# [P-22] (22/55) 조건 두 개와 빈 칸
 shot = pd.read_csv("data/13_diecasting_shot.csv", encoding="utf-8-sig")
 both = shot[(shot["형체력"] > 350) & (shot["사이클타임"] > 30)]
 print("둘 다 맞는 줄:", len(both))
@@ -276,7 +341,20 @@ print("~(300 초과) 줄 수:", len(shot[~mask]))
 print()
 
 
-# [P-19] (19/44) 줄 세우기와 상위 5개
+# [P-23] (23/55) 조건을 짧게 쓰는 도구들
+shot = pd.read_csv("data/13_diecasting_shot.csv", encoding="utf-8-sig")
+master = pd.read_csv("data/13_diecasting_master.csv", encoding="utf-8-sig")
+print("사이클타임 20~21 (양끝 포함):", int(shot["사이클타임"].between(20, 21).sum()))
+print("사이클타임 20~21 (양끝 빼고):", int(shot["사이클타임"].between(20, 21, inclusive="neither").sum()))
+print("불량 또는 주의:", int(shot["품질등급"].isin(["불량", "주의"]).sum()))
+print("대장에 없는 설비의 줄:", int((~shot["설비ID"].isin(master["설비ID"])).sum()))
+print("DIE-A 로 시작:", int(shot["설비ID"].str.startswith("DIE-A").sum()))
+limit = 370
+print("query:", shot.query("형체력 > 350 and 사이클타임 > 30").shape, shot.query("형체력 > @limit").shape)
+print()
+
+
+# [P-24] (24/55) 줄 세우기와 상위 5개
 shot = pd.read_csv("data/13_diecasting_shot.csv", encoding="utf-8-sig")
 up = shot.sort_values("형체력")
 print("작은 순 맨 뒤 3개:", up["형체력"].tail(3).tolist())
@@ -290,7 +368,7 @@ print("등급순·형체력 큰 순 첫 3줄 샷:", two["샷"].head(3).tolist(),
 print()
 
 
-# [P-20] (20/44) 설비 대장 붙이기 - how 네 가지
+# [P-25] (25/55) 설비 대장 붙이기 - how 네 가지
 shot = pd.read_csv("data/13_diecasting_shot.csv", encoding="utf-8-sig")
 master = pd.read_csv("data/13_diecasting_master.csv", encoding="utf-8-sig")
 print("로그에만:", sorted(set(shot["설비ID"]) - set(master["설비ID"])),
@@ -305,7 +383,7 @@ print("정격을 넘은 줄:", int((joined["형체력비율"] > 100).sum()))
 print()
 
 
-# [P-21] (21/44) 합이 117 인 개수 세기
+# [P-26] (26/55) 합이 117 인 개수 세기
 hyd = pd.read_csv("data/14_hydraulic.csv", encoding="utf-8-sig")
 valve = hyd["밸브상태"].copy()
 valve.iloc[[2, 5, 9]] = None
@@ -317,7 +395,18 @@ print(f"정상 비율: {r1:.4f} (분모 117) / {r2:.4f} (분모 120)")
 print()
 
 
-# [P-22] (22/44) 상태별 카드 한 장과 줄마다 붙은 평균
+# [P-27] (27/55) 숫자를 칸에 담아 세고, 가로세로로 세기
+hyd = pd.read_csv("data/14_hydraulic.csv", encoding="utf-8-sig")
+band = pd.cut(hyd["온도"], bins=[30, 40, 50, 60], labels=["낮음", "보통", "높음"])
+print("온도 칸:", band.value_counts().sort_index().to_dict(), "/ 칸 밖:", int(band.isna().sum()))
+print(pd.crosstab(hyd["냉각기상태"], hyd["운전부하"], margins=True, margins_name="합계"))
+rate = pd.crosstab(hyd["냉각기상태"], hyd["운전부하"], normalize="index")
+print("저하 중 고부하 비율:", round(rate.loc["저하", "고부하"], 3))
+print(pd.crosstab(band, hyd["냉각기상태"]))
+print()
+
+
+# [P-28] (28/55) 상태별 카드 한 장과 줄마다 붙은 평균
 hyd = pd.read_csv("data/14_hydraulic.csv", encoding="utf-8-sig")
 report = hyd.groupby("냉각기상태").agg(
     줄수=("온도", "count"),
@@ -334,7 +423,7 @@ print("줄 수:", len(t), "/ 첫 줄:", first["냉각기상태"], first["온도"
 print()
 
 
-# [P-23] (23/44) 세 줄짜리 칸 가리기
+# [P-29] (29/55) 세 줄짜리 칸 가리기
 hyd = pd.read_csv("data/14_hydraulic.csv", encoding="utf-8-sig")
 mean_cell = hyd.pivot_table(index="냉각기상태", columns="운전부하", values="온도", aggfunc="mean")
 cnt_cell = hyd.pivot_table(index="냉각기상태", columns="운전부하", values="온도", aggfunc="count")
@@ -344,7 +433,7 @@ print(mean_cell.where(cnt_cell >= 10).round(2))
 print()
 
 
-# [P-24] (24/44) 쪼개 보니 뒤집힌 상관 - 산점도로 보기
+# [P-30] (30/55) 쪼개 보니 뒤집힌 상관 - 산점도로 보기
 hyd = pd.read_csv("data/14_hydraulic.csv", encoding="utf-8-sig")
 print(f"전체 {len(hyd)}줄: {hyd['온도'].corr(hyd['진동']):+.4f}")
 fig, ax = plt.subplots(figsize=(7, 5))
@@ -356,12 +445,12 @@ ax.set_title("온도와 진동 - 냉각기상태별")
 ax.set_xlabel("온도")
 ax.set_ylabel("진동")
 ax.legend()
-plt.savefig("outputs/점검문제/P-24.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-30.png", dpi=100, bbox_inches="tight")
 plt.show()
 print("점 묶음 수:", len(ax.collections), "/ 제목:", ax.get_title())
 print()
 
-# [P-25] (25/44) 빈 칸 세고, 분모와 같이 말하기
+# [P-31] (31/55) 빈 칸 세고, 분모와 같이 말하기
 df = pd.read_csv("data/15_사출성형_공정.csv", encoding="utf-8-sig")
 cnt = df.isna().sum()
 total = cnt.sum()
@@ -375,7 +464,7 @@ print(f"빈 칸 있는 줄: {row_any.mean() * 100:.1f}% ({row_any.sum()}/{len(df
 print()
 
 
-# [P-26] (26/44) == 로 찾은 빈 칸과 평균의 분모
+# [P-32] (32/55) == 로 찾은 빈 칸과 평균의 분모
 df = pd.read_csv("data/15_사출성형_공정.csv", encoding="utf-8-sig")
 speed = df["최대사출속도"]
 print("== 로 찾은 빈 칸:", (speed == np.nan).sum())
@@ -387,7 +476,7 @@ print("이유: NaN 은 자기 자신과도 같지 않아서 == 로는 한 줄도
 print()
 
 
-# [P-27] (27/44) 숫자로 숨은 빈 칸 꺼내기
+# [P-33] (33/55) 숫자로 숨은 빈 칸 꺼내기
 P = "data/15_사출성형_로그.csv"
 log = pd.read_csv(P, encoding="utf-8-sig")
 RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
@@ -400,7 +489,19 @@ print("목록으로 줬을 때 불량여부 빈 칸:", wrong["불량여부"].isn
 print()
 
 
-# [P-28] (28/44) 지울까 채울까
+# [P-34] (34/55) 개수가 같아도 같은 줄일까
+df = pd.read_csv("data/15_사출성형_공정.csv", encoding="utf-8-sig")
+a, b = df["최대사출압"].isna(), df["전환압력"].isna()
+print("최대사출압 빈 칸:", a.sum(), "/ 전환압력 빈 칸:", b.sum())
+print("둘 다:", (a & b).sum(), "/ 하나라도:", (a | b).sum(), "/ 한쪽만:", (a ^ b).sum())
+c, d = df["최대사출속도"].isna(), df["감압시간"].isna()
+print("속도·감압 둘 다:", (c & d).sum(), "/ 한쪽만:", (c ^ d).sum())
+print("사출기별 속도 빈 칸:", c.groupby(df["사출기"]).sum().to_dict())
+print("사출기별 속도 빈 칸 비율:", c.groupby(df["사출기"]).mean().round(3).to_dict())
+print()
+
+
+# [P-35] (35/55) 지울까 채울까
 df = pd.read_csv("data/15_사출성형_공정.csv", encoding="utf-8-sig")
 dropped = df.dropna()
 lost = (len(df) - len(dropped)) * df.shape[1] - df.isna().sum().sum()
@@ -415,7 +516,7 @@ print("표준편차:", round(df["최대사출압"].std(), 2), "->", round(filled
 print()
 
 
-# [P-29] (29/44) 사분위수와 IQR 경계
+# [P-36] (36/55) 사분위수와 IQR 경계
 cast = pd.read_csv("data/16_diecasting.csv", encoding="utf-8-sig")
 cycle = cast["사이클타임"]
 print("줄 수:", len(cycle), "/ 계산에 쓴 값:", cycle.count())
@@ -430,7 +531,7 @@ print("평균:", round(cycle.mean(), 2), "/ 중앙값:", cycle.median())
 print()
 
 
-# [P-30] (30/44) clip 뒤에 바뀐 칸 세기
+# [P-37] (37/55) clip 뒤에 바뀐 칸 세기
 cast = pd.read_csv("data/16_diecasting.csv", encoding="utf-8-sig")
 cycle = cast["사이클타임"]
 q1, q3 = cycle.quantile(0.25), cycle.quantile(0.75)
@@ -444,7 +545,7 @@ print("이유: NaN != NaN 이 True 라서 빈 칸 14개가 같이 세졌다")
 print()
 
 
-# [P-31] (31/44) 경계 밖이면 불량일까
+# [P-38] (38/55) 경계 밖이면 불량일까
 cast = pd.read_csv("data/16_diecasting.csv", encoding="utf-8-sig")
 cycle = cast["사이클타임"]
 q1, q3 = cycle.quantile(0.25), cycle.quantile(0.75)
@@ -459,7 +560,7 @@ print("IQR 후보:", far.sum(), "개 / |Z|>3 후보:", (z.abs() > 3).sum(), "개
 print()
 
 
-# [P-32] (32/44) 두 번 적힌 줄 - subset 과 keep
+# [P-39] (39/55) 두 번 적힌 줄 - subset 과 keep
 cast = pd.read_csv("data/16_diecasting.csv", encoding="utf-8-sig")
 MEAS = ["실린더압력", "주조압력", "사이클타임", "비스킷두께", "형체력"]
 print("전체 열 기준 중복:", cast.duplicated().sum(), "/ 얽힌 줄:", cast.duplicated(keep=False).sum())
@@ -474,7 +575,28 @@ print("keep=first:", len(first), "줄, 상태 1", (first["상태"] == 1).sum(), 
 print("keep=last:", len(last), "줄, 상태 1", (last["상태"] == 1).sum(), "줄")
 print()
 
-# [P-33] (33/44) 로트A와 로트C 온도를 한 그림에
+
+# [P-40] (40/55) 같은 규칙을 다른 표·다른 열에
+weld = pd.read_csv("data/16_welding.csv", encoding="utf-8-sig")
+cast = pd.read_csv("data/16_diecasting.csv", encoding="utf-8-sig")
+MEAS = ["실린더압력", "주조압력", "사이클타임", "비스킷두께", "형체력"]
+s = weld["통전전류"]
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+far = (s < q1 - 1.5 * (q3 - q1)) | (s > q3 + 1.5 * (q3 - q1))
+print(pd.crosstab(far.rename("경계 밖"), weld["판정"]))
+marks = pd.DataFrame(index=cast.index)
+for col in MEAS:
+    x = cast[col]
+    q1, q3 = x.quantile(0.25), x.quantile(0.75)
+    marks[col] = (x < q1 - 1.5 * (q3 - q1)) | (x > q3 + 1.5 * (q3 - q1))
+print("열별 경계 밖:", marks.sum().to_dict())
+any_far = marks.any(axis=1)
+bad = cast["상태"] == 1
+print("한 열이라도 경계 밖:", any_far.sum(), "줄")
+print(f"상태 1 중 잡힌 줄: {(any_far & bad).sum()}/{bad.sum()} = {(any_far & bad).sum() / bad.sum() * 100:.1f}%")
+print()
+
+# [P-41] (41/55) 로트A와 로트C 온도를 한 그림에
 plt.close("all")
 df = pd.read_csv("data/17_열처리.csv", encoding="utf-8-sig")
 lot_a = df[df["배치"] == "로트A"]
@@ -488,7 +610,7 @@ plt.xlabel("측정시각")
 plt.ylabel("온도(℃)")
 plt.xticks(rotation=45)
 plt.legend()
-plt.savefig("outputs/점검문제/P-33.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-41.png", dpi=100, bbox_inches="tight")
 low2 = lot_a.sort_values("온도").head(2)
 print("로트A 가장 낮은 두 시각:", low2["측정시각"].tolist(), low2["온도"].tolist())
 print("그때 상태:", low2["상태"].tolist())
@@ -503,7 +625,7 @@ plt.show()
 print()
 
 
-# [P-34] (34/44) 배치별 평균 온도 막대
+# [P-42] (42/55) 배치별 평균 온도 막대
 plt.close("all")
 df = pd.read_csv("data/17_열처리.csv", encoding="utf-8-sig")
 
@@ -514,7 +636,7 @@ print(f"가장 높은 배치와 낮은 배치 차이: {gap:.2f}%")
 plt.bar(temp_mean.index, temp_mean.values, color=["blue", "blue", "red"])
 plt.title("배치별 평균 온도")
 plt.ylabel("온도(℃)")
-plt.savefig("outputs/점검문제/P-34.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-42.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 ax = plt.gca()
@@ -524,7 +646,7 @@ plt.show()
 print()
 
 
-# [P-35] (35/44) 열 하나만 plot 하면 가로축은?
+# [P-43] (43/55) 열 하나만 plot 하면 가로축은?
 plt.close("all")
 df = pd.read_csv("data/17_열처리.csv", encoding="utf-8-sig")
 lot_c = df[df["배치"] == "로트C"]
@@ -538,7 +660,7 @@ plt.plot(lot_c["온도"].reset_index(drop=True))
 plt.title("로트C 온도 (측정 순서)")
 plt.xlabel("측정 순서")
 plt.ylabel("온도(℃)")
-plt.savefig("outputs/점검문제/P-35.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-43.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 xs = plt.gca().get_lines()[0].get_xdata() if plt.gca().get_lines() else []
@@ -548,7 +670,7 @@ plt.show()
 print()
 
 
-# [P-36] (36/44) 분포와 관계를 한 도화지에
+# [P-44] (44/55) 분포와 관계를 한 도화지에
 plt.close("all")
 df = pd.read_csv("data/17_열처리.csv", encoding="utf-8-sig")
 
@@ -576,7 +698,7 @@ plt.xlabel("온도(℃)")
 plt.ylabel("OP값(%)")
 plt.suptitle("열처리 온도 요약")
 plt.tight_layout()
-plt.savefig("outputs/점검문제/P-36.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-44.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 axes = plt.gcf().axes
@@ -587,7 +709,44 @@ plt.show()
 print()
 
 
-# [P-37] (37/44) 칸 수가 결론을 바꾼다
+# [P-45] (45/55) 채우기가 남긴 흔적을 그림으로
+plt.close("all")
+proc = pd.read_csv("data/17_열처리_공정.csv", encoding="utf-8-sig")
+
+before = proc["OP값"].dropna()
+after = proc["OP값"].fillna(proc["OP값"].mean())
+print("개수:", len(before), "->", len(after))
+print("평균:", round(before.mean(), 2), "->", round(after.mean(), 2))
+print("표준편차:", round(before.std(), 2), "->", round(after.std(), 2))
+plt.figure(figsize=(10, 4))
+plt.subplot(1, 2, 1)
+counts_b, edges, _ = plt.hist(before, bins=10)
+plt.title("빈 칸을 버리고")
+plt.xlabel("OP값(%)")
+plt.ylabel("개수")
+plt.subplot(1, 2, 2)
+counts_a, _, _ = plt.hist(after, bins=10)
+plt.title("평균으로 채우고")
+plt.xlabel("OP값(%)")
+plt.ylabel("개수")
+plt.suptitle("같은 열, 처리만 다름")
+plt.tight_layout()
+plt.savefig("outputs/점검문제/P-45.png", dpi=100, bbox_inches="tight")
+print("버린 쪽:", [int(c) for c in counts_b])
+print("채운 쪽:", [int(c) for c in counts_a])
+for i in range(10):
+    if counts_b[i] != counts_a[i]:
+        print(f"달라진 칸: {edges[i]:.1f} ~ {edges[i + 1]:.1f} ({int(counts_b[i])} -> {int(counts_a[i])})")
+
+# ── 확인용 (지우지 마세요) ──
+axes = plt.gcf().axes
+print("칸 제목:", [a.get_title() for a in axes])
+print("칸별 막대 수:", [len(a.patches) for a in axes])
+plt.show()
+print()
+
+
+# [P-46] (46/55) 칸 수가 결론을 바꾼다
 plt.close("all")
 df = pd.read_csv("data/18_열처리.csv", encoding="utf-8-sig")
 temp = df["소입로온도"]
@@ -602,7 +761,7 @@ plt.hist(temp, bins=17, density=True, edgecolor="white")
 plt.title("소입로온도 분포 (y축 = 밀도, bins=17)")
 plt.xlabel("소입로온도(℃)")
 plt.ylabel("밀도")
-plt.savefig("outputs/점검문제/P-37.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-46.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 bars = plt.gca().patches
@@ -612,7 +771,7 @@ plt.show()
 print()
 
 
-# [P-38] (38/44) 박스플롯 다섯 숫자와 울타리
+# [P-47] (47/55) 박스플롯 다섯 숫자와 울타리
 plt.close("all")
 df = pd.read_csv("data/18_열처리.csv", encoding="utf-8-sig")
 ctrl = df["제어출력"]
@@ -629,7 +788,7 @@ plt.boxplot([ctrl.values])
 plt.xticks([1], ["제어출력"])
 plt.ylabel("제어출력(%)")
 plt.title("제어출력 박스플롯")
-plt.savefig("outputs/점검문제/P-38.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-47.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 dots = sum(len(l.get_ydata()) for l in plt.gca().get_lines() if l.get_marker() == "o")
@@ -638,7 +797,7 @@ plt.show()
 print()
 
 
-# [P-39] (39/44) 상관 표에서 사라진 열
+# [P-48] (48/55) 상관 표에서 사라진 열
 plt.close("all")
 df = pd.read_csv("data/18_열처리.csv", encoding="utf-8-sig")
 cm = df.corr(numeric_only=True)
@@ -654,7 +813,7 @@ ax.set_xticks(range(len(cm)), cm.columns, rotation=30)
 ax.set_yticks(range(len(cm)), cm.index)
 ax.set_title("숫자 열 상관 히트맵")
 fig.colorbar(im, ax=ax)
-fig.savefig("outputs/점검문제/P-39.png", dpi=100, bbox_inches="tight")
+fig.savefig("outputs/점검문제/P-48.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 imgs = plt.gca().get_images()
@@ -663,7 +822,40 @@ plt.show()
 print()
 
 
-# [P-40] (40/44) 네 칸 리포트 한 장
+# [P-49] (49/55) 섞으면 묻히는 관계
+plt.close("all")
+df = pd.read_csv("data/18_열처리.csv", encoding="utf-8-sig")
+lines = ["주간", "야간", "특근"]
+
+temp, ctrl = df["소입로온도"], df["제어출력"]
+print("순서 바꿔 재기:", round(temp.corr(ctrl), 3), round(ctrl.corr(temp), 3))
+print("전체:", round(ctrl.corr(df["건조출력"]), 3))
+by_line = {}
+for name in lines:
+    part = df[df["라인"] == name]
+    by_line[name] = round(float(part["제어출력"].corr(part["건조출력"])), 3)
+print("라인별:", by_line)
+fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharex=True, sharey=True)
+for ax, name in zip(axes, lines):
+    part = df[df["라인"] == name]
+    ax.scatter(part["제어출력"], part["건조출력"], alpha=0.5)
+    ax.set_title(name)
+    ax.set_xlabel("제어출력(%)")
+axes[0].set_ylabel("건조출력")
+fig.suptitle("라인별 제어출력-건조출력")
+fig.tight_layout()
+fig.savefig("outputs/점검문제/P-49.png", dpi=100, bbox_inches="tight")
+
+# ── 확인용 (지우지 마세요) ──
+axs = plt.gcf().axes
+print("칸 제목:", [a.get_title() for a in axs])
+print("세 칸 가로 자가 같다:", len(axs) == 3 and len({a.get_xlim() for a in axs}) == 1)
+print("세 칸 세로 자가 같다:", len(axs) == 3 and len({a.get_ylim() for a in axs}) == 1)
+plt.show()
+print()
+
+
+# [P-50] (50/55) 네 칸 리포트 한 장
 plt.close("all")
 df = pd.read_csv("data/18_열처리.csv", encoding="utf-8-sig")
 lines = ["주간", "야간", "특근"]
@@ -687,7 +879,7 @@ axes[1][1].set_ylabel("이상 비율(%)")
 axes[1][1].set_title("라인별 이상 비율")
 fig.suptitle("열처리 공정 리포트")
 fig.tight_layout()
-fig.savefig("outputs/점검문제/P-40.png", dpi=100, bbox_inches="tight")
+fig.savefig("outputs/점검문제/P-50.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 fig_now = plt.gcf()
@@ -698,7 +890,7 @@ plt.show()
 print()
 
 
-# [P-41] (41/44) 처음 보는 지저분한 표 훑고 씻기
+# [P-51] (51/55) 처음 보는 지저분한 표 훑고 씻기
 raw = pd.read_csv("data/19_열처리_공정.csv", encoding="utf-8-sig")
 
 print("크기·빈 칸:", raw.shape, raw.isna().sum().sum())
@@ -712,7 +904,27 @@ print("지운 뒤:", heat.shape, heat.isna().sum().sum())
 print()
 
 
-# [P-42] (42/44) 채우고 나서 이상치를 재면
+# [P-52] (52/55) 통째로 dropna 하면 남는 것
+raw = pd.read_csv("data/19_열처리_공정.csv", encoding="utf-8-sig")
+heat = raw.drop_duplicates().reset_index(drop=True)
+
+sensors = [c for c in heat.columns if c.startswith("sensor_")]
+col_na = heat[sensors].isna().sum()
+row_na = heat[sensors].isna().sum(axis=1)
+print("열별 개수:", len(col_na), "/ 행별 개수:", len(row_na))
+print("빈 칸 합:", col_na.sum(), row_na.sum(), "/ 빈 칸 없는 줄:", (row_na == 0).sum())
+print("빈 칸 있는 열:", (col_na > 0).sum(), "개")
+left = heat.dropna()
+print("dropna 뒤:", left.shape[0], "줄")
+for t in (22, 20, 18):
+    print("thresh", t, "->", heat.dropna(thresh=t).shape[0], "줄")
+before = round((heat["판정"] == 1).mean() * 100, 1)
+after = round((left["판정"] == 1).mean() * 100, 1)
+print(f"이상 비율: {before}% -> {after}%")
+print()
+
+
+# [P-53] (53/55) 채우고 나서 이상치를 재면
 raw = pd.read_csv("data/19_열처리_공정.csv", encoding="utf-8-sig")
 heat = raw.drop_duplicates().reset_index(drop=True)
 
@@ -733,7 +945,7 @@ print("이유: 같은 값으로 많이 채우면 가운데 절반이 좁아져 �
 print()
 
 
-# [P-43] (43/44) 정확도 94점짜리 엉터리 규칙
+# [P-54] (54/55) 정확도 94점짜리 엉터리 규칙
 ai4i = pd.read_csv("data/19_ai4i_샘플.csv", encoding="utf-8-sig")
 
 def grade(picked, truth):
@@ -758,7 +970,7 @@ print("타입별 고장 비율:", (ai4i.groupby("제품타입")["고장여부"].
 print()
 
 
-# [P-44] (44/44) 정제 -> 집계 -> 그래프 한 장
+# [P-55] (55/55) 정제 -> 집계 -> 그래프 한 장
 plt.close("all")
 raw = pd.read_csv("data/19_열처리_공정.csv", encoding="utf-8-sig")
 
@@ -783,7 +995,7 @@ plt.bar(by_part.index.astype(str), by_part["이상비율"])
 plt.title("측정 구간별 이상 비율")
 plt.xlabel("측정 구간")
 plt.ylabel("이상 비율(%)")
-plt.savefig("outputs/점검문제/P-44.png", dpi=100, bbox_inches="tight")
+plt.savefig("outputs/점검문제/P-55.png", dpi=100, bbox_inches="tight")
 
 # ── 확인용 (지우지 마세요) ──
 ax = plt.gca()
