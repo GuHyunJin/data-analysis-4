@@ -2,6 +2,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c?style=flat-square)
 
 K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드와 파이썬 문제 풀이를 모아둔 저장소입니다.
 파이썬 기초 파트는 [KNA_smart_maintenance_4th](https://github.com/GuHyunJin/KNA_smart_maintenance_4th)에 있습니다.
@@ -15,6 +17,13 @@ K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드�
 | 01 | 데이터 분석이란 | 분석하는 이유, 회귀와 분류 구분, 데이터 세 종류(센서 시계열 · 공정 조건 · 품질 측정) | `01_데이터분석이란.py` |
 | 02 | NumPy 배열과 묶음 계산 | 리스트와 배열 비교, `zeros` · `ones` · `full`, `dtype` · `astype`, `shape` · `reshape`, `axis` | `02_Numpy_배열과_묶음계산.py`, `02_실습.py` |
 | 03 | NumPy 센서 데이터와 이상 탐지 | `column_stack` · `vstack` · `hstack`, 결측치(`nan`)와 `genfromtxt`, `nanmean`, 센서별 스케일 맞추기 | `03_Numpy_센서데이터와_이상탐지.py` |
+| 04 | Matplotlib 선 그래프와 그래프 완성 | 한글 폰트, `plot` 옵션(색·선·마커), 여러 선, 제목·축·범례, `savefig` | `04_Matplotlib_선그래프와_그래프완성.py` |
+| 05 | 분포 · 범주 · 관계 시각화 | `bar` · `barh`, `hist`와 bins, `scatter`와 기준선, `subplot` 리포트 | `05_Matplotlib_분포범주관계_시각화.py` |
+| 06 | Seaborn 분포와 범주 시각화 | `histplot`(kde · hue), `boxplot`과 이상치, `countplot` vs `barplot` | `06_Seaborn_분포와_범주_시각화.py` |
+| 07 | 관계 분석과 시각화 리포트 | `scatterplot` + hue, 상관계수와 `heatmap`, `subplots` 2x2 리포트 | `07_관계분석과_시각화리포트.py` |
+| 08 | 제조 데이터 분석 종합 실습 | 구조 진단 → 결측 · IQR 이상치 정제 → 그룹 통계 · 상관 → 시각화 리포트, AI4I에 반복 적용 | `08_제조데이터분석_종합실습.py` |
+
+> 04~08은 교재가 쓰는 원본 데이터(`설비센서_샘플.csv`, `equipment_sensor.csv`, `secom_샘플.csv`)가 없어서 `data/` 의 열처리 데이터로 대신했습니다. 그래서 출력 숫자가 교재와 다르고, 열 대응표는 각 파일 위쪽 주석에 있습니다. 04는 작은 표를 코드 안에서 만들어 씁니다.
 
 <br>
 
@@ -52,8 +61,8 @@ K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드�
 ## ▶️ 실행 방법
 
 ```bash
-pip install numpy
+pip install numpy pandas matplotlib seaborn
 python 02_Numpy_배열과_묶음계산.py
 ```
 
-> 데이터를 `data/...` 경로로 읽기 때문에 저장소 최상위 폴더에서 실행해야 합니다.
+> 데이터를 `data/...` 경로로 읽기 때문에 저장소 최상위 폴더에서 실행해야 합니다. (04~08은 어디서 실행해도 됩니다. 그래프는 `outputs/` 에 저장되고, 창을 닫아야 다음 그래프로 넘어갑니다.)
