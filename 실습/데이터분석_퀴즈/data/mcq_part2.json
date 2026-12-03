@@ -3,255 +3,270 @@
     "no": 16,
     "unit": "04",
     "unitTitle": "Pandas 표열기와 구조보기",
-    "title": "describe 가 몰래 뺀 칸",
-    "q": "아래 코드의 출력은? (이 표는 숫자 칸 5개, 글자 칸 2개)",
-    "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\nprint(df.shape[1], df.describe().shape[1])",
+    "title": "표를 여는 도구",
+    "q": "pd.read_csv 는 무엇을 하나요?",
+    "code": "",
     "choices": [
-      "7 7",
-      "7 5",
-      "200 5",
-      "5 7"
+      "CSV 파일을 읽어서 표로 만든다",
+      "표를 CSV 파일로 저장한다",
+      "표에서 빈 칸 수를 센다",
+      "표를 큰 순서로 줄 세운다"
     ],
-    "answer": 1,
-    "explain": "describe() 는 숫자 칸만 요약하고 글자 칸(측정시각, 가동상태)은 경고 없이 뺍니다. 그래서 7칸 표가 5칸 요약이 됩니다. '7 7' 을 골랐다면 describe 가 모든 칸을 요약한다고 생각한 것이고, 글자 칸까지 보려면 include=\"all\" 을 줍니다.",
-    "source": "P-16 · 04 가이드 카드 8 · 함정 ⑤"
+    "answer": 0,
+    "hint": "이름의 read 는 '읽다'라는 뜻입니다.",
+    "explain": "read_csv 는 CSV 파일(쉼표로 칸을 나눈 글자 파일)을 읽어 표로 펼쳐 줍니다. 커다란 장부를 통째로 펼치는 일이에요. 반대로 표를 파일로 저장하는 건 to_csv 입니다.",
+    "source": "04 가이드 카드 1"
   },
   {
     "no": 17,
     "unit": "04",
     "unitTitle": "Pandas 표열기와 구조보기",
-    "title": "대괄호 한 겹과 두 겹",
-    "q": "아래 코드의 출력은?",
-    "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\noil = df[\"오일온도\"]\noil1 = df[[\"오일온도\"]]\nprint(oil.shape, oil1.shape)",
+    "title": "표와 열 하나",
+    "q": "표(DataFrame)가 장부 한 장이라면, 열 하나(Series)는 무엇과 비슷할까요?",
+    "code": "",
     "choices": [
-      "(200, 1) (200, 1)",
-      "(200,) (200,)",
-      "(200,) (200, 1)",
-      "(200, 1) (200,)"
+      "장부 맨 윗줄의 칸 이름들",
+      "장부를 여러 장 묶은 책",
+      "장부의 가로 한 줄",
+      "한 칸만 세로로 베낀 쪽지"
     ],
-    "answer": 2,
-    "explain": "이름 하나를 주면 열 하나(Series)라 (200,), 목록을 주면 한 칸짜리 표(DataFrame)라 (200, 1) 입니다. 화면 숫자는 비슷해 보여서 둘 다 같다고 착각하기 쉽습니다. 헷갈리면 꺼낸 직후 shape 를 찍습니다.",
-    "source": "P-17 · 04 가이드 카드 2 · 함정 ②"
+    "answer": 3,
+    "hint": "열은 위에서 아래로 내려가는 세로 줄입니다.",
+    "explain": "열 하나(Series)는 '책 이름' 칸만 세로로 베낀 쪽지와 같아요. 표 전체(DataFrame)는 가로세로 칸이 다 있는 장부 한 장입니다. 가로 한 줄은 열이 아니라 '줄(행)'이에요.",
+    "source": "04 가이드 카드 2"
   },
   {
     "no": 18,
     "unit": "04",
     "unitTitle": "Pandas 표열기와 구조보기",
-    "title": "세미콜론 파일을 그냥 읽으면",
-    "q": "칸을 ; 로 나눈 파일을 sep 없이 pd.read_csv 로 읽었습니다. 옳은 것은?",
-    "code": "import pandas as pd\nsemi = pd.read_csv(\"data/12_metro_compressor_semicolon.csv\", encoding=\"utf-8-sig\")",
+    "title": "몇 줄 몇 칸?",
+    "q": "아래 코드의 출력은? (shape 는 표의 크기)",
+    "code": "df = pd.DataFrame({\"이름\": [\"가\", \"나\", \"다\"], \"점수\": [3, 5, 7]})\nprint(df.shape)",
     "choices": [
-      "오류 없이 (200, 1) 표가 되고, 열을 꺼낼 때 KeyError 가 난다",
-      "read_csv 줄에서 바로 오류가 나서 구분자가 틀렸다는 걸 알려 준다",
-      "판다스가 세미콜론을 알아서 찾아내 (200, 7) 표로 읽는다",
-      "칸은 7개로 나뉘지만 글자로 읽혀서 모든 값이 NaN 이 된다"
+      "(2, 3)",
+      "(3, 2)",
+      "6",
+      "3"
     ],
-    "answer": 0,
-    "explain": "read_csv 는 기본으로 쉼표에서만 칸을 나눕니다. 세미콜론 파일은 한 줄 전체가 한 칸이 되어 (200, 1) 이 되는데 오류는 안 납니다. 그래서 '바로 오류가 난다'는 틀렸고, 진짜 오류는 나중에 열을 꺼낼 때 KeyError 로 나옵니다. 읽자마자 shape 를 찍고 칸이 1개면 sep=\";\" 를 의심합니다.",
-    "source": "P-18 · 04 가이드 카드 3 · 함정 ①"
+    "answer": 1,
+    "hint": "shape 는 (줄 수, 칸 수) 순서로 알려 줍니다.",
+    "explain": "이 표는 가, 나, 다 세 줄에 이름·점수 두 칸이라 (3, 2) 입니다. 장부를 받으면 '몇 줄 몇 칸?'부터 보는 것과 같아요. (2, 3) 은 줄과 칸 순서를 바꿔 읽은 것입니다.",
+    "source": "04 가이드 카드 6"
   },
   {
     "no": 19,
     "unit": "04",
     "unitTitle": "Pandas 표열기와 구조보기",
-    "title": "섞인 데이터의 평균",
-    "q": "모터전류는 정지 104줄(거의 0A)과 가동 96줄이 섞여 있습니다. 아래 코드의 출력은?",
-    "code": "import pandas as pd\ndf = pd.read_csv(\"data/12_metro_compressor.csv\", encoding=\"utf-8-sig\")\namp = df[\"모터전류\"]\nprint(round(amp.median(), 2), round(amp[df[\"가동상태\"] == \"가동\"].mean(), 2))",
+    "title": "빈 칸 찾기",
+    "q": "표에서 칸마다 빈 칸(결측치)이 있는지 한눈에 보고 싶을 때 쓰는 것은?",
+    "code": "",
     "choices": [
-      "2.06 4.25",
-      "0.04 2.06",
-      "2.06 2.06",
-      "0.04 4.25"
+      "df.head()",
+      "df.shape",
+      "df.info()",
+      "df.columns"
     ],
-    "answer": 3,
-    "explain": "중앙값은 줄 세운 가운데 값인데, 정지가 절반 넘게 있어서 정지 쪽 값 0.04 가 됩니다. 가동 줄만 고르면 평균은 4.25 입니다. 2.06 은 정지와 가동을 섞은 전체 평균이라, 중앙값이나 가동 평균 자리에 오면 틀립니다.",
-    "source": "P-19 · 04 가이드 카드 9 · 함정 ⑥"
+    "answer": 2,
+    "hint": "앞 몇 줄만 보면 중간에 빠진 칸은 놓칠 수 있습니다.",
+    "explain": "info() 는 칸마다 값이 든 칸 수(Non-Null Count)를 보여 줘서 빈 칸을 찾을 수 있어요. head() 는 책 앞 몇 장만 넘겨 보는 것이라, 중간에 빠진 쪽은 모릅니다. 기억할 문장: 'head 는 생김새, info 는 빈 칸.'",
+    "source": "04 가이드 카드 7"
   },
   {
     "no": 20,
     "unit": "04",
     "unitTitle": "Pandas 표열기와 구조보기",
-    "title": "저장했다 다시 읽어도 7칸",
-    "q": "30줄 7칸 표를 저장했다가 다시 읽어도 (30, 7) 이 되게 하려면 빈칸에 무엇을 넣어야 할까요?",
-    "code": "import pandas as pd\nsmall = pd.read_csv(\"data/12_metro_small.csv\", encoding=\"utf-8-sig\")\nsmall.to_csv(\"out.csv\", encoding=\"utf-8-sig\", ______)\nprint(pd.read_csv(\"out.csv\", encoding=\"utf-8-sig\").shape)",
+    "title": "번호표 빼고 저장",
+    "q": "표를 파일로 저장할 때, 판다스가 붙인 줄 번호(0, 1, 2…)는 빼고 저장하려면?",
+    "code": "",
     "choices": [
-      "header=False",
-      "index_col=0",
-      "index=False",
-      "sep=\",\""
+      "df.to_csv(\"a.csv\", header=False)",
+      "df.to_csv(\"a.csv\", sep=\";\")",
+      "pd.read_csv(\"a.csv\", index=False)",
+      "df.to_csv(\"a.csv\", index=False)"
     ],
-    "answer": 2,
-    "explain": "to_csv 는 기본으로 판다스가 붙인 줄 번호(0, 1, 2 ...)까지 저장해서, 다시 읽으면 Unnamed: 0 칸이 생겨 8칸이 됩니다. index=False 로 번호표를 빼고 저장합니다. index_col 은 읽을 때(read_csv) 쓰는 옵션이라 to_csv 에 넣으면 TypeError 이고, sep=\",\" 는 기본값과 같아 여전히 8칸입니다.",
-    "source": "P-20 · 04 가이드 카드 12 · 함정 ⑨"
+    "answer": 3,
+    "hint": "줄 번호표를 판다스에서는 index(인덱스)라고 부릅니다.",
+    "explain": "index=False 는 '줄 번호표는 두고 가'라는 뜻이에요. 빼먹으면 장부를 복사하면서 왼쪽 줄 번호까지 베낀 것처럼, 다시 읽을 때 Unnamed: 0 칸이 끼어듭니다. header=False 는 번호가 아니라 칸 이름 줄을 빼 버립니다.",
+    "source": "04 가이드 카드 12"
   },
   {
     "no": 21,
     "unit": "05",
     "unitTitle": "Pandas 고르기 정렬 합치기",
-    "title": "똑같은 0:5",
-    "q": "small 은 이름표가 0부터 차례로 붙은 30줄 표입니다. 아래 코드의 출력은?",
-    "code": "import pandas as pd\nsmall = pd.read_csv(\"data/13_diecasting_small.csv\", encoding=\"utf-8-sig\")\nprint(len(small.loc[0:5]), len(small.iloc[0:5]))",
+    "title": "이름표로 찾기",
+    "q": "신발장을 '김하나 칸'처럼 이름표로 찾듯, 표에서 이름표로 줄과 열을 고르는 도구는?",
+    "code": "",
     "choices": [
-      "5 5",
-      "6 5",
-      "6 6",
-      "5 6"
+      "loc",
+      "iloc",
+      "sort_values",
+      "merge"
     ],
-    "answer": 1,
-    "explain": "loc 은 이름표 구간이라 끝(5)을 포함해서 0~5 여섯 줄, iloc 은 파이썬 목록처럼 끝을 빼서 0~4 다섯 줄입니다. 오류 없이 숫자만 달라지는 함정이라 둘 다 5 라고 생각하기 쉽습니다. 고른 뒤엔 len() 으로 줄 수를 셉니다.",
-    "source": "P-21 · 05 가이드 카드 2 · 함정 1"
+    "answer": 0,
+    "hint": "자리 번호로 찾는 도구는 이름 앞에 i 가 붙어 있습니다.",
+    "explain": "loc 은 이름표(인덱스, 열 이름)로 골라요. '왼쪽에서 세 번째 칸'처럼 자리 번호로 찾는 건 iloc 입니다. sort_values 는 줄 세우기, merge 는 두 표 붙이기예요.",
+    "source": "05 가이드 카드 1"
   },
   {
     "no": 22,
     "unit": "05",
     "unitTitle": "Pandas 고르기 정렬 합치기",
-    "title": "빈 칸은 어느 쪽에도 안 들어가요",
-    "q": "형체력 열에는 빈 칸이 14개 있습니다. 아래 코드의 출력은?",
-    "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nmask = shot[\"형체력\"] > 300\nprint(int(mask.sum()), int((shot[\"형체력\"] <= 300).sum()), len(shot[~mask]))",
+    "title": "자리 번호는 0부터",
+    "q": "아래 코드의 출력은? (iloc 은 위치 번호로 고르기)",
+    "code": "s = pd.Series([3, 5, 7])\nprint(s.iloc[0])",
     "choices": [
-      "80 120 120",
-      "80 106 106",
-      "80 120 106",
-      "80 106 120"
+      "5",
+      "3",
+      "7",
+      "0"
     ],
-    "answer": 3,
-    "explain": "빈 칸은 어떤 비교를 해도 False 라서 '300 초과'에도 '300 이하'에도 안 들어갑니다. 그래서 80 + 106 = 186 으로 200 이 안 됩니다. 그런데 ~mask 는 False 를 True 로 뒤집으니 빈 칸 14줄까지 들어가 120 줄입니다. '300 이하'와 '300 초과가 아님'은 다른 말입니다.",
-    "source": "P-22 · 05 가이드 카드 4 · 함정 3"
+    "answer": 1,
+    "hint": "파이썬은 첫 번째를 1이 아니라 0으로 셉니다.",
+    "explain": "iloc[0] 은 맨 앞(0번 자리)의 값이라 3 입니다. 1번부터 센다고 생각하면 5 를 고르게 돼요. 맨 뒤는 iloc[-1] 로 꺼냅니다.",
+    "source": "05 가이드 카드 1"
   },
   {
     "no": 23,
     "unit": "05",
     "unitTitle": "Pandas 고르기 정렬 합치기",
-    "title": "query 안에서 바깥 변수 쓰기",
-    "q": "변수 limit 보다 형체력이 큰 줄을 query 로 고르려 합니다. 빈칸에 알맞은 것은?",
-    "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nlimit = 370\nbig = shot.query(______)\nprint(big.shape)",
+    "title": "조건은 O, X 목록",
+    "q": "아래 코드의 출력은? (조건을 걸면 칸마다 참/거짓이 나와요)",
+    "code": "s = pd.Series([3, 5, 7])\nprint((s > 4).tolist())",
     "choices": [
-      "\"형체력 > @limit\"",
-      "\"형체력 > limit\"",
-      "형체력 > @limit",
-      "\"형체력 > {limit}\""
+      "[5, 7]",
+      "[True, False, False]",
+      "2",
+      "[False, True, True]"
     ],
-    "answer": 0,
-    "explain": "query 는 조건을 따옴표 안 글자로 받고, 그 안에서 바깥 변수는 @ 를 붙여 부릅니다. @ 없이 limit 만 쓰면 열 이름으로 찾다가 못 찾아 오류가 납니다. 따옴표를 빼면 파이썬 문법 오류이고, {limit} 은 f 를 안 붙인 글자라 값이 안 들어갑니다.",
-    "source": "P-23 · 05 가이드 카드 6"
+    "answer": 3,
+    "hint": "칸마다 '4보다 큰가?'를 물어 답을 적는다고 생각해 보세요.",
+    "explain": "조건은 값을 골라내는 게 아니라 칸마다 O(True), X(False)를 적은 목록을 만들어요. 3 은 X, 5 와 7 은 O 라서 [False, True, True] 입니다. [5, 7] 은 이 목록으로 실제로 골라낸 다음(s[s > 4])의 결과예요.",
+    "source": "05 가이드 카드 4"
   },
   {
     "no": 24,
     "unit": "05",
     "unitTitle": "Pandas 고르기 정렬 합치기",
-    "title": "작은 순 정렬의 맨 뒤",
-    "q": "형체력 열에는 빈 칸이 있습니다. 아래 코드의 출력은?",
-    "code": "import pandas as pd\nshot = pd.read_csv(\"data/13_diecasting_shot.csv\", encoding=\"utf-8-sig\")\nup = shot.sort_values(\"형체력\")\nprint(up[\"형체력\"].tail(1).tolist(), shot[\"형체력\"].max())",
+    "title": "큰 것부터 줄 세우기",
+    "q": "아래 코드의 출력은?",
+    "code": "s = pd.Series([5, 3, 7])\nprint(s.sort_values(ascending=False).tolist())",
     "choices": [
-      "[384.0] 384.0",
-      "[nan] nan",
-      "[nan] 384.0",
-      "[382.0] 384.0"
+      "[3, 5, 7]",
+      "[5, 3, 7]",
+      "[7, 5, 3]",
+      "[7, 3, 5]"
     ],
     "answer": 2,
-    "explain": "sort_values 는 빈 칸을 기본으로 맨 뒤에 세웁니다. 작은 순 정렬의 맨 뒤는 '제일 큰 값' 자리라 거기에 nan 이 섭니다. 반면 max() 는 빈 칸을 빼고 계산해서 384.0 입니다. 제일 큰 값은 tail 말고 max 나 nlargest 로 묻습니다.",
-    "source": "P-24 · 05 가이드 카드 7 · 함정 4"
+    "hint": "ascending 은 '오름차순(작은 것부터)'이라는 뜻입니다.",
+    "explain": "ascending=False 는 '작은 것부터'를 끈다는 뜻이라 큰 것부터 [7, 5, 3] 으로 섭니다. 운동회에서 키 큰 친구부터 줄 서는 것과 같아요. 옵션 없이 쓰면 작은 것부터 [3, 5, 7] 입니다.",
+    "source": "05 가이드 카드 7"
   },
   {
     "no": 25,
     "unit": "05",
     "unitTitle": "Pandas 고르기 정렬 합치기",
-    "title": "merge 에 대해 틀린 것",
-    "q": "샷 로그(200줄)에 설비 대장을 pd.merge 로 붙입니다. 틀린 것은?",
+    "title": "두 표 짝 맞춰 붙이기",
+    "q": "두 표를 '설비ID' 같은 키(두 표를 짝 맞추는 열)로 짝지어 옆으로 붙이고 싶을 때 쓰는 것은?",
     "code": "",
     "choices": [
-      "indicator=True 를 주면 _merge 열로 어느 쪽에서 온 줄인지 볼 수 있다",
-      "how 를 안 적으면 left 로 붙어서 로그 200줄이 그대로 남는다",
-      "대장 키가 중복이면 validate=\"many_to_one\" 이 MergeError 로 멈춘다",
-      "left 로 붙여 빈 칸이 생기면 정수 열 도입연도가 float64 가 된다"
+      "pd.merge(a, b, on=\"설비ID\")",
+      "pd.concat([a, b])",
+      "a.sort_values(\"설비ID\")",
+      "a.loc[\"설비ID\"]"
     ],
-    "answer": 1,
-    "explain": "how 의 기본값은 left 가 아니라 inner 입니다. 그래서 how 를 안 적으면 대장에 없는 DIE-C-01 의 15줄이 경고 없이 빠져 185줄이 됩니다. 나머지 셋은 모두 맞는 말입니다. 붙인 뒤에는 꼭 줄 수를 셉니다.",
-    "source": "P-25 · 05 가이드 카드 9·10 · 함정 5·6·7"
+    "answer": 0,
+    "hint": "번호를 보고 짝을 찾아 옆 칸에 옮겨 적는 일입니다.",
+    "explain": "merge 는 사서가 등록번호로 목록표를 찾아 옆 칸에 옮겨 적는 일과 같아요. concat 은 키를 보지 않고 1반 명단 아래에 2반 명단을 그냥 이어 붙입니다. 붙인 뒤에는 줄 수를 꼭 셉니다.",
+    "source": "05 가이드 카드 9·12"
   },
   {
     "no": 26,
     "unit": "06",
     "unitTitle": "그룹집계와 상관관계",
-    "title": "빈 칸은 세지 않아요",
-    "q": "밸브상태 복사본에 빈 칸 3개를 만들었습니다(전체 120줄). 아래 코드의 출력은?",
-    "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nvalve = hyd[\"밸브상태\"].copy()\nvalve.iloc[[2, 5, 9]] = None\nprint(valve.value_counts().sum(), valve.value_counts(dropna=False).sum())",
+    "title": "값마다 세기",
+    "q": "아래 코드의 출력은? (value_counts 는 값마다 몇 번 나왔는지 세기)",
+    "code": "s = pd.Series([\"정상\", \"고장\", \"정상\"])\nprint(s.value_counts()[\"정상\"])",
     "choices": [
-      "120 120",
-      "117 117",
-      "120 117",
-      "117 120"
+      "1",
+      "2",
+      "3",
+      "정상"
     ],
-    "answer": 3,
-    "explain": "value_counts() 는 기본(dropna=True)으로 빈 칸을 버리고 세서 합이 117 입니다. dropna=False 를 주면 빈 칸도 하나의 값으로 세서 120 이 됩니다. 둘 다 120 이라고 생각했다면 버려진 줄이 눈에 안 보이는 함정에 걸린 것입니다.",
-    "source": "P-26 · 06 가이드 카드 3 · 함정 「value_counts 와 빈 칸」"
+    "answer": 1,
+    "hint": "'정상'이라는 글자가 몇 번 나오는지 손으로 세어 보세요.",
+    "explain": "value_counts 는 간식 이름을 적은 쪽지를 간식마다 몇 장인지 세는 일이에요. '정상'이 두 번 나와서 2 입니다. 3 은 쪽지 전체 장수예요.",
+    "source": "06 가이드 카드 2"
   },
   {
     "no": 27,
     "unit": "06",
     "unitTitle": "그룹집계와 상관관계",
-    "title": "pd.cut 의 칸 경계",
-    "q": "pd.cut(온도, bins=[30, 40, 50, 60]) 의 첫 칸 (30, 40] 에 대해 옳은 것은?",
+    "title": "학년별로 모여!",
+    "q": "선생님이 '학년별로 모여!' 하고, 모인 덩어리마다 평균 키를 칠판에 적는 일과 가장 비슷한 도구는?",
     "code": "",
     "choices": [
-      "30 초과 40 이하라서, 딱 30 인 값은 어느 칸에도 안 들어가 NaN 이 된다",
-      "30 이상 40 미만이라서, 딱 40 인 값은 다음 칸 (40, 50] 으로 간다",
-      "30 이상 40 이하라서, 30 과 40 이 둘 다 이 칸에 들어간다",
-      "30 초과 40 미만이라서, 30 과 40 은 둘 다 NaN 이 된다"
+      "sort_values",
+      "merge",
+      "value_counts",
+      "groupby"
     ],
-    "answer": 0,
-    "explain": "둥근 괄호는 그 끝을 빼고, 대괄호는 넣는다는 뜻입니다. (30, 40] 은 30 초과 40 이하라 40 은 이 칸에 들어가고, 딱 30 은 어느 칸에도 못 들어가 NaN 이 됩니다. 그래서 cut 뒤에는 칸 밖(NaN) 개수를 같이 셉니다.",
-    "source": "P-27 · 06 가이드 카드 4"
+    "answer": 3,
+    "hint": "같은 값끼리 묶는다는 뜻의 영어 이름을 찾아보세요.",
+    "explain": "groupby 는 같은 값끼리 묶고(모여!), 덩어리마다 계산하고(평균 키), 결과를 모아 적는(칠판) 세 단계를 한 번에 해요. value_counts 는 덩어리마다 몇 명인지 세기만 합니다. sort_values 는 줄 세우기예요.",
+    "source": "06 가이드 카드 5"
   },
   {
     "no": 28,
     "unit": "06",
     "unitTitle": "그룹집계와 상관관계",
-    "title": "줄마다 그룹 평균 붙이기",
-    "q": "120줄 각 줄 옆에 '자기 냉각기상태의 온도 평균'을 붙이려 합니다. 빈칸에 알맞은 것은?",
-    "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nhyd[\"상태평균\"] = hyd.groupby(\"냉각기상태\")[\"온도\"].______\nprint(len(hyd[\"상태평균\"]))",
+    "title": "반별 평균",
+    "q": "아래 코드의 출력은?",
+    "code": "df = pd.DataFrame({\"반\": [\"A\", \"A\", \"B\"], \"점수\": [3, 5, 7]})\nprint(df.groupby(\"반\")[\"점수\"].mean().to_dict())",
     "choices": [
-      "mean()",
-      "transform(\"mean\")",
-      "agg(\"mean\")",
-      "apply(\"mean\")"
+      "{'A': 8, 'B': 7}",
+      "{'A': 5.0, 'B': 5.0}",
+      "{'A': 4.0, 'B': 7.0}",
+      "{'A': 3, 'B': 7}"
     ],
-    "answer": 1,
-    "explain": "transform(\"mean\") 은 원래 줄 수(120줄) 그대로, 각 줄에 자기 그룹의 평균을 돌려줍니다. mean(), agg(\"mean\"), apply(\"mean\") 은 모두 그룹마다 한 줄씩 3줄짜리 요약을 만듭니다. 요약표는 mean, 줄마다 비교는 transform 입니다.",
-    "source": "P-28 · 06 가이드 카드 9"
+    "answer": 2,
+    "hint": "A 반은 두 명, B 반은 한 명입니다.",
+    "explain": "A 반끼리 모이면 3 과 5 라서 평균 4.0, B 반은 7 하나라서 7.0 입니다. {'A': 8, 'B': 7} 은 평균이 아니라 합계(sum)예요. {'A': 5.0, 'B': 5.0} 은 반을 나누지 않은 전체 평균입니다.",
+    "source": "06 가이드 카드 5"
   },
   {
     "no": 29,
     "unit": "06",
     "unitTitle": "그룹집계와 상관관계",
-    "title": "평균 표를 읽는 습관",
-    "q": "냉각기상태 x 운전부하 칸마다 온도 평균을 pivot_table 로 냈습니다. 저하 x 고부하 칸은 3줄뿐입니다. 옳은 것은?",
+    "title": "가로세로로 세기",
+    "q": "두 가지 범주(예: 냉각기상태와 운전부하)의 조합마다 몇 줄인지 가로세로 표로 세고 싶을 때 쓰는 것은?",
     "code": "",
     "choices": [
-      "margins=True 의 전체 줄끼리 비교하면 운전부하 효과를 바로 알 수 있다",
-      "평균이 나온 칸이면 줄 수와 상관없이 같은 무게로 비교해도 된다",
-      "줄 수(count) 표를 같이 보고, 줄이 적은 칸은 where 로 가려서 읽는다",
-      "줄이 0개인 칸은 pivot_table 이 평균 0 으로 채워서 보여 준다"
+      "pd.crosstab(df[\"상태\"], df[\"부하\"])",
+      "df.corr(numeric_only=True)",
+      "pd.merge(df, df, on=\"상태\")",
+      "df.sort_values(\"상태\")"
     ],
-    "answer": 2,
-    "explain": "3줄로 낸 평균은 우연일 수 있어서 줄 수 표를 같이 보고 적은 칸은 가립니다. 전체 줄(margins)끼리 비교하면 정상 40줄이 전부 고부하 칸에 몰린 영향이 섞여 부하 효과처럼 보입니다. 줄이 0개인 칸은 0 이 아니라 NaN 으로 나옵니다.",
-    "source": "P-29 · 06 가이드 카드 8 · 함정 「세 줄짜리 칸」"
+    "answer": 0,
+    "hint": "'교차(cross)해서 세는 표'라는 뜻의 이름입니다.",
+    "explain": "crosstab(교차표)은 '6학년 중 만화 좋아하는 친구 몇 명?'처럼 두 가지를 같이 세는 표를 만들어요. corr 는 숫자끼리 같이 움직이는 정도를 재는 도구라 세기와는 다릅니다.",
+    "source": "06 가이드 카드 4"
   },
   {
     "no": 30,
     "unit": "06",
     "unitTitle": "그룹집계와 상관관계",
-    "title": "쪼개 보니 뒤집힌 상관",
-    "q": "온도-진동 상관계수는 120줄 전체로 +0.93 입니다. 아래 코드의 출력은? (그룹 순서: 고장, 저하, 정상)",
-    "code": "import pandas as pd\nhyd = pd.read_csv(\"data/14_hydraulic.csv\", encoding=\"utf-8-sig\")\nrs = [round(p[\"온도\"].corr(p[\"진동\"]), 2) for _, p in hyd.groupby(\"냉각기상태\")]\nprint(*rs)",
+    "title": "상관계수 읽기",
+    "q": "상관계수(두 숫자가 직선으로 같이 움직이는 정도)가 +0.9 라면 무슨 뜻일까요?",
+    "code": "",
     "choices": [
-      "0.7 -0.39 -0.55",
-      "0.93 0.93 0.93",
-      "0.7 0.39 0.55",
-      "-0.7 0.39 0.55"
+      "한쪽이 다른 쪽을 일으키는 원인이다",
+      "한쪽이 커지면 다른 쪽도 대체로 커진다",
+      "한쪽이 커지면 다른 쪽은 작아진다",
+      "두 숫자는 서로 아무 관계가 없다"
     ],
-    "answer": 0,
-    "explain": "냉각기상태로 쪼개면 고장은 +0.7 이지만 저하와 정상은 음수로 뒤집힙니다. 그룹 평균이 사다리처럼 오른쪽 위로 놓여 전체 상관만 커 보였던 것입니다(심슨의 역설). 쪼개도 전체와 같을 거라 생각하면 '0.93 0.93 0.93' 을 고르게 됩니다. 상관을 쟀으면 범주 열로 쪼개서 한 번 더 잽니다.",
-    "source": "P-30 · 06 가이드 카드 11 · 함정 「심슨의 역설」"
+    "answer": 1,
+    "hint": "부호 + 는 방향, 0.9 는 얼마나 뚜렷한지를 말합니다.",
+    "explain": "+ 는 같이 올라간다는 뜻이고, 0.9 는 1 에 가까워 그 경향이 뚜렷하다는 뜻이에요. 다만 같이 움직인다고 원인은 아니고, 반대로 움직이면 - 부호가 붙어요.",
+    "source": "06 가이드 카드 10"
   }
 ]
