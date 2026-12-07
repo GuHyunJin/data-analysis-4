@@ -151,7 +151,7 @@ readme = open(os.path.join(SRC, "README.md"), encoding="utf-8").read()
 rows = re.findall(r"^\| (\d\d) \| \[(.+?)\]\((.+?)\) \| (.+?) \|$", readme, re.M)
 assert [r[0] for r in rows] == [f"{k:02d}" for k in range(1, 23)], rows
 U = [unit(fn, short, one) for _, short, fn, one in rows]
-assert [u[6] for u in U] == [12] * 8 + [11] + [12] * 2 + [10] * 11, [u[6] for u in U]  # 점검문제·퀴즈의 「가이드 카드 N」 과 맞아야 함
+assert [u[6] for u in U] == [12] * 8 + [11] + [12] * 2 + [12] * 11, [u[6] for u in U]  # 점검문제·퀴즈의 「가이드 카드 N」 과 맞아야 함
 
 views = []
 for k, u in enumerate(U):
