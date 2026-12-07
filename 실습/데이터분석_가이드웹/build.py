@@ -94,6 +94,8 @@ def blocks(text, tcls=""):
 
 
 def dedent(s):
+    if re.search(r"^```", s, re.M):  # 들여 쓰지 않은 펜스 안의 공백은 그림·코드의 것
+        return s.strip("\n")
     return "\n".join(x[2:] if x.startswith("  ") else x for x in s.split("\n")).strip("\n")
 
 
