@@ -23,12 +23,13 @@ git(깃)은 이 일을 도와주는 도구예요.
 | 풀 리퀘스트(PR) | 합쳐 달라는 부탁 | "봐 주세요" 쪽지 |
 | 충돌(conflict) | 같은 곳을 다르게 고침 | 글씨가 겹친 자리 |
 | 포크(Fork) | 남의 저장소 복사 | 도서관 책 복사하기 |
+| origin(오리진) | GitHub 주소의 별명 | "우리 책장" 이라는 이름표 |
 
 ## 하나씩 알아보기
 
 ### 1. 짝을 초대하고 책을 받아요
 
-- **이야기:** 주인 지아가 민수를 초대해요(GitHub 의 Settings → Collaborators). 민수는 책을 통째로 받아요.
+- **이야기:** 주인 지아가 민수를 초대해요(GitHub 의 Settings → Collaborators). 민수가 초대 메일에서 수락(Accept invitation)을 누르면 이제 같이 쓸 수 있어요. 그다음 책을 통째로 받아요.
 - **그림:**
 
 ```
@@ -101,7 +102,7 @@ git commit -m "자기소개"              # 메모를 붙여 저장해요
 git push -u origin partner-b         # 내 줄기를 올려요
 ```
 
-- **무슨 일이 일어났나요?** `[new branch] partner-b -> partner-b`. 내 줄기가 GitHub 에 생겼어요. main 은 그대로예요.
+- **무슨 일이 일어났나요?** `[new branch] partner-b -> partner-b`. 내 줄기가 GitHub 에 생겼어요. main 은 그대로예요. `origin` 은 GitHub 주소의 별명이고, `-u` 는 올린 곳을 기억하라는 말이에요. 다음부터는 `git push` 만 쳐도 돼요.
 - **기억해요:** add → commit → push.
 
 ### 5. 거절되면 먼저 받아요
@@ -123,7 +124,7 @@ git pull --no-edit origin main          # 짝의 것을 받아 합쳐요
 git push origin main                    # 다시 올려요
 ```
 
-- **무슨 일이 일어났나요?** `rejected` 는 "안 받은 것이 있어요" 예요. 받기 전에는 또 쳐도 또 거절돼요.
+- **무슨 일이 일어났나요?** `rejected` 는 "안 받은 것이 있어요" 예요. 첫 줄은 짝의 것과 내 것을 어떻게 합칠지 미리 정해 두는 말이에요. 안 정하면 git 이 묻고 멈출 수 있어요. 받기 전에는 또 쳐도 또 거절돼요.
 - **기억해요:** 거절되면 pull, 그리고 다시 push.
 
 ### 6. 합치기 전에 보여 줘요 (PR)
@@ -143,7 +144,7 @@ git checkout main        # main 으로 가요
 git pull origin main     # 합쳐진 것을 받아요
 ```
 
-- **무슨 일이 일어났나요?** 합치기는 GitHub 에서 했어요. 그래서 pull 을 해야 내 컴퓨터에도 들어와요.
+- **무슨 일이 일어났나요?** 그림의 화살표는 partner-b 가 main 으로 들어간다는 뜻이에요. 내 쪽지는 내가 승인(Approve)할 수 없어서 짝이 꼭 봐 줘야 해요. 합치기는 GitHub 에서 했어요. 그래서 pull 을 해야 내 컴퓨터에도 들어와요.
 - **기억해요:** PR 이 끝나면 main 에서 pull!
 
 ### 7. 글씨가 겹치면 골라요 (충돌)
@@ -194,6 +195,54 @@ git push origin main                                            # 내 복사본�
 - **무슨 일이 일어났나요?** 원본의 새 내용이 내 복사본에도 생겼어요. 저절로는 안 따라와요.
 - **기억해요:** origin 은 내 복사본, upstream 은 원본.
 
+### 9. 새 그림책을 만들어 올려요
+
+- **이야기:** 이번에는 지아가 새 책을 처음 만들어요. GitHub 에 빈 저장소 `team` 을 만들고, 내 폴더에 첫 파일 `README.md` 를 써요. 그다음 둘을 이어서 올려요.
+- **그림:**
+
+```
+ 내 폴더 -init-> 저장소 -commit-> 첫 도장
+ 첫 도장 -branch -M main-> 이름 맞추기 -push-> GitHub
+```
+
+- **해 보기:**
+
+```bash
+git init                         # 이 폴더를 저장소로 만들어요
+git add README.md                # 첫 파일을 담아요
+git commit -m "first commit"     # 도장을 찍어요
+git branch -M main               # 줄기 이름을 main 으로 맞춰요
+git remote add origin https://github.com/partner-a/team.git   # GitHub 주소에 별명을 붙여요
+git push -u origin main          # 올려요
+```
+
+- **무슨 일이 일어났나요?** `[new branch] main -> main`. 첫 책이 올라갔어요. 컴퓨터에 따라 첫 줄기 이름이 `master` 일 수 있어요. GitHub 은 `main` 이라서 이름을 맞춘 거예요.
+- **기억해요:** 첫 도장을 찍은 뒤 `git branch -M main`.
+
+### 10. 다 쓴 종이는 치워요
+
+- **이야기:** 다 옮겨 적은 연습 종이가 쌓이면 헷갈려요. 그래서 치워요. 종이는 세 군데에 남아 있어요.
+- **그림:**
+
+```
+ 내 컴퓨터       git branch -d
+ GitHub          git push origin -d  (Delete branch 버튼과 같아요)
+ 옛 기록(메모)   git fetch -p
+```
+
+- **해 보기:**
+
+```bash
+git checkout main                # 먼저 main 으로 가요
+git branch -d partner-b          # 내 컴퓨터에서 치워요
+git push origin -d partner-b     # GitHub 에서 치워요
+git fetch -p origin              # 옛 기록을 치워요
+git branch -a                    # 남은 줄기를 다 봐요
+```
+
+- **무슨 일이 일어났나요?** `Deleted branch partner-b` 가 나오면 내 컴퓨터에서 치운 거예요. 셋째 줄에서 `remote ref does not exist` 가 나와도 괜찮아요. GitHub 에서 이미 지웠다는 말이에요.
+- **기억해요:** PR 이 합쳐지고 main 에서 pull 한 다음에 치워요.
+
 ## 조심해요
 
 | 이러면 | 이렇게 돼요 | 이렇게 해요 |
@@ -215,6 +264,8 @@ git push origin main                                            # 내 복사본�
 | 새 내용 받기 | `git pull origin main` |
 | 내 컴퓨터 줄기 지우기 | `git branch -d 이름` |
 | GitHub 줄기 지우기 | `git push origin -d 이름` |
+| 지운 줄기의 옛 기록 정리 | `git fetch -p origin` |
+| 새 저장소 시작하기 | `git init` |
 
 ## 스스로 확인
 
