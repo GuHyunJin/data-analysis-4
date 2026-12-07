@@ -69,8 +69,9 @@ K-뉴딜 데이터분석 4기 과정 중 데이터 분석 파트 수업 코드�
 | 유압 장비 | `11_hydraulic_cooler.csv`, `14_hydraulic*.csv` |
 | 지하철 공기압축기 | `12_metro_*.csv` |
 | 사출성형 · 용접 | `15_사출성형_*.csv`, `16_welding.csv` |
-| 열처리 | `17_열처리*.csv`, `18_열처리.csv`, `19_열처리_공정.csv` |
-| 예지보전 공개 데이터 | `19_ai4i_샘플.csv` (AI4I 2020), `20_cmapss_fd001_sample.csv` (NASA C-MAPSS) |
+| 열처리 | `17_열처리*.csv`, `18_열처리.csv`, `19_열처리_공정.csv`, `22_열처리.csv` |
+| 전기 패널 | `23_전기Panel.csv` |
+| 예지보전 공개 데이터 | `19_ai4i_샘플.csv` (AI4I 2020), `20~29_cmapss_*.csv` · `20~24_*timestamp*.csv` (NASA C-MAPSS), `25~29_mimii_*.csv` (MIMII 설비 소리) |
 
 <br>
 
